@@ -89,3 +89,12 @@ Each record becomes an external sample: `public-database`, `GenBank`, the access
 
 Running it twice makes nothing new and lists the accessions already held. `genBankToExternalSample(record)` does the mapping alone. The test fixture is five real public records in `fixtures/external/`.
 
+## On its own, and with others
+
+**On its own:** the plugin needs only Payload. Samples and results point at your own collections, and it doesn't need OnePedigree, OneTaxonomy or any EXTANT APE Payload plugin.
+
+**Needs:** Payload `^3.80.0` as a peer dependency. No other EXTANT APE plugin is required.
+
+**Works with:** no other plugin is wired to it yet.
+
+**Color Theory:** none needed. It has no screens of its own.
