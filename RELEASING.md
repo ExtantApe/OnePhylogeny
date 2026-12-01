@@ -11,10 +11,10 @@ Pushing the `vX.Y.Z` tag publishes, so a session pushes it only after checks and
 The owner publishes a new package's first version by hand (`npm publish --access public`), because npm can only trust a workflow for a package that exists. Then the owner sets up trusted publishing once for that package:
 
 ```bash
-npm trust github <package-name> --repo ExtantApe/OnePhylogeny --file release.yml --allow-publish --allow-stage-publish --yes
+npm trust github <package-name> --repo ExtantApe/OnePhylogeny --file release.yml --environment npm-publish --allow-publish --yes
 ```
 
-A new package's trusted publisher is set with this command. It allows direct publishing and names no GitHub environment, matching the trust every existing package has had since 2026-11-28. The publish job must not run in an environment that the trust doesn't name, or npm refuses the upload with E404 (v0.1.0-alpha.11 hit E404 while its publish job ran in one, and was never published).
+A new package's trusted publisher is set with this command. It allows direct publishing and names the `npm-publish` environment. A package that is already set up keeps its current trusted publisher until the owner replaces it. npm can't edit a trusted publisher, so replacing one means revoking the old one first, then running this command.
 
 The first version, `0.1.0-alpha.0`, was published by hand on 2026-11-07. Each package trusts `release.yml` in this repo to publish, over OIDC with provenance and no stored token. Packages publish in dependency order: core, acquire, engine, cli, react, onetaxonomy, onepedigree, payload.
 
