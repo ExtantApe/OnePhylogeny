@@ -1,7 +1,7 @@
 # Release: pushing a version tag (vX.Y.Z) publishes every package straight to npm. No approval step follows,
 # so tag only a release that is ready to be public, and push its commit to main first.
 # The build job checks the tag, tests, builds and packs every package. It holds no publishing rights.
-# The publish job runs in the npm-publish environment and publishes the packed files with provenance
+# The publish job publishes the packed files with provenance
 # through npm trusted publishing (OIDC). No token is stored. Confirm the release with `npm view`.
 # A rerun skips each package whose version is already on npm and publishes the rest.
 # The owner publishes a new package's first version by hand.
@@ -96,7 +96,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: npm-publish
     permissions:
       id-token: write
     steps:
