@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A paler tone on the region map for thin evidence (owner, 2026-11-30, relayed; ADR 0008):** a panel group can list `paleEcoregions`, a subset of its `ecoregions`, and validation refuses any other ID. `RegionMap` draws those zones lighter with a dashed outline and says in the legend, the accessible name, the titles and the table that they have less evidence. The Mac app's fallback table says it too. Panels without the list keep their checksum and map. Tested: new core, React and app tests with made-up groups; a one-off comparison with the previous build gave the same checksum and map markup for a panel without the list; contrast computed for each group colour; a made-up map viewed in headless Chrome on light and dark backgrounds. Not tested: real RESOLVE outlines (dashes may crowd on small or ragged shapes), the Mac app's window, Safari, a screen reader, or print.
+
 - **CITATION.cff:** citation details for papers and GitHub's Cite this repository button, with EXTANT APE as author and the PolyForm Noncommercial license. Tested: cffconvert 2.0.0 validates it against schema 1.2.0. Not tested: Zenodo, which isn't switched on, so there's no DOI yet.
 
 - **Tree tab no longer crashes on a profile with no tree block:** the Mac app's Tree tab now says there are no tree settings and offers an Add default tree settings button (MFP, 1000 bootstraps, 1000 SH-aLRT, seed 1). Tested: a new app test opens a profile without a tree block, sees the message, adds the defaults and gets the form. Not tested: IQ-TREE builds from a profile that got its settings this way, and the look in the real Mac app.

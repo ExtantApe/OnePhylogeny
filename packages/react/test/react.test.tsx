@@ -118,6 +118,31 @@ describe('region map (roadmap stage 5)', () => {
     expect(html).toContain(ECOREGIONS_CREDIT)
     expect(html).toContain('<th scope="row">Group B</th><td>South plains; North forests</td>')
   })
+  const draw = (g: object[]) => renderToStaticMarkup(<RegionMap panel={{ groups: g } as never} ecoregions={outlines} />)
+  const pathFor = (html: string, name: string) => html.match(new RegExp(`<path[^>]*><title>${name}:[^<]*</title>`))![0]
+  it('draws a thin-evidence zone paler and dashed, and says so in words', () => {
+    const html = draw([{ id: 'a', label: 'Group A', ecoregions: [1, 2], paleEcoregions: [2] }])
+    expect(pathFor(html, 'North forests')).toContain('fill="#2a78d6" class="ophy-map-region"')
+    expect(pathFor(html, 'South plains')).toContain('fill="#aac9ef" class="ophy-map-region ophy-map-pale"')
+    expect(html).toContain('<title>South plains: Group A (less evidence)</title>')
+    expect(html).toContain('Paler, with a dashed outline: zones with less sampling evidence.')
+    expect(html).toContain('Group A, 2 ecoregions, 1 with less evidence.')
+    expect(html).toContain('<td>North forests; South plains (less evidence)</td>')
+  })
+  it('keeps a shared zone full while any group has the usual evidence there, and still names the thin one', () => {
+    const a = { id: 'a', label: 'Group A', ecoregions: [1], paleEcoregions: [1] }
+    const mixed = draw([a, { id: 'b', label: 'Group B', ecoregions: [1] }])
+    expect(pathFor(mixed, 'North forests')).toContain('fill="#eb6834" class="ophy-map-region ophy-map-shared"')
+    expect(mixed).toContain('<title>North forests: Group A (less evidence) and Group B</title>')
+    const both = draw([a, { id: 'b', label: 'Group B', ecoregions: [1], paleEcoregions: [1] }])
+    expect(pathFor(both, 'North forests')).toContain('fill="#aac9ef" class="ophy-map-region ophy-map-shared ophy-map-pale"')
+    expect(both).toContain('outlined in solid black, or in heavier dashes where it is also pale.')
+  })
+  it('says nothing about evidence when no zone is pale', () => {
+    const html = draw([{ id: 'a', label: 'Group A', ecoregions: [1], paleEcoregions: [] }])
+    expect(html).toBe(draw([{ id: 'a', label: 'Group A', ecoregions: [1] }]))
+    expect(html).not.toMatch(/less (sampling )?evidence|ophy-map-pale|ophy-legend-pale/)
+  })
   it('says so when no tag matches, and names tags missing from the outlines', () => {
     expect(renderToStaticMarkup(<RegionMap panel={{ groups: [{ id: 'a', label: 'A', ecoregions: [77] }] } as never} ecoregions={outlines} />)).toContain('no map to draw')
     expect(renderToStaticMarkup(<RegionMap panel={{ groups: [{ id: 'a', label: 'A', ecoregions: [1, 77] }] } as never} ecoregions={outlines} />)).toContain('Not in these outlines: 77.')

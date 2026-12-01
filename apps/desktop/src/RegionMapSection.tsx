@@ -51,7 +51,7 @@ export function RegionMapSection({ panel, platform }: { panel: Pick<Panel, 'grou
           ? <>
             <p className="error" role="alert">The region map can't be drawn: {outlines.message}. Reinstalling the app puts the outlines back.</p>
             <table className="ophy-table"><caption className="muted">The tagged ecoregions, by RESOLVE Ecoregions 2017 ID</caption><thead><tr><th>Group</th><th>Ecoregions</th></tr></thead>
-              <tbody>{tagged.map((g) => <tr key={g.id}><th scope="row">{g.label}</th><td>{g.ecoregions!.join(', ')}</td></tr>)}</tbody></table>
+              <tbody>{tagged.map((g) => <tr key={g.id}><th scope="row">{g.label}</th><td>{g.ecoregions!.map((id) => g.paleEcoregions?.includes(id) ? `${id} (less evidence)` : id).join(', ')}</td></tr>)}</tbody></table>
           </>
           : <RegionMap panel={panel} ecoregions={outlines.ecoregions} />}
   </section>

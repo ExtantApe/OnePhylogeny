@@ -356,6 +356,12 @@
                 "items": {
                   "type": "number"
                 }
+              },
+              "paleEcoregions": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
               }
             },
             "required": [

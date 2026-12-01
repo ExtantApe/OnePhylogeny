@@ -65,6 +65,7 @@ export function unsealedBundle(input: BuildPanelInput): PanelBundle {
       label: g.label,
       ...(g.region ? { region: g.region } : {}),
       ...(g.ecoregions?.length ? { ecoregions: [...new Set(g.ecoregions)].sort((x, y) => x - y) } : {}),
+      ...(g.paleEcoregions?.length ? { paleEcoregions: [...new Set(g.paleEcoregions)].sort((x, y) => x - y) } : {}),
       coverage: derived.coverage[g.id]!,
       evidence: input.members.filter((m) => m.group === g.id).map((m) => {
         const b = block(m)

@@ -11,7 +11,7 @@ The TypeScript types in [`packages/core/src/model.ts`](../../packages/core/src/m
 | `Run` | What actually happened | resolved `profile`, `snapshot`, `tools` (versions and hashes), `seed`, `status`, `events`, `outputs`, `diagnostics` |
 | `Panel` | An immutable reference panel | `version`, `checksum`, `status`, `taxa`, `marker`, `reference`, `windows`, `groups`, `pairs`, `notCovered`, `validatedScope`, `claims`, `sources`, `builtBy`, `rules`, `gates`, `sequencesChecksum`, `builtWith` |
 | `PanelWindow` | A named stretch of the reference, the same for every group | `id`, `label`, `start`, `end` |
-| `PanelGroup` | One group in a panel | `label`, `region` (a generalized name), `coverage` per window, `evidence` with each record's `use`, `provenanceClass`, opaque `block` and `study` |
+| `PanelGroup` | One group in a panel | `label`, `region` (a generalized name), `ecoregions` and `paleEcoregions` (the ones among them with thin evidence, [ADR 0008](adr/0008-ecoregion-map.md)), `coverage` per window, `evidence` with each record's `use`, `provenanceClass`, opaque `block` and `study` |
 | `GroupCoverage` | What a group has in a window | `records`, `blocks`, `columnsAtDepth`, `spreadRate`, `recordsNeeded` |
 | `PanelPair` | Two groups in a window | `state`, `records`, `blocks`, `sites` with depth, blocks and `unseenUpper95` per side |
 | `Query` | A sequence to test | `sequence`, `source`, `sha256`, `taxonClaim` |

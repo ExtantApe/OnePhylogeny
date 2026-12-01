@@ -83,6 +83,13 @@ describe('the region map in the Panel tab', () => {
     expect(map.getByRole('rowheader', { name: 'South' }).nextElementSibling!.textContent).toBe('2')
   })
 
+  it('still marks thin-evidence IDs when only the table can be shown', async () => {
+    const pale = { groups: [{ id: 'north', label: 'North', ecoregions: [1, 2], paleEcoregions: [2] }] } as never
+    render(<RegionMapSection panel={pale} platform={createPreviewPlatform()} />)
+    await screen.findByRole('alert')
+    expect(screen.getByRole('cell').textContent).toBe('1, 2 (less evidence)')
+  })
+
   it('says so in the browser preview, which has no outlines', async () => {
     render(<RegionMapSection panel={tagged} platform={createPreviewPlatform()} />)
     expect((await screen.findByRole('alert')).textContent).toContain("this copy of the app doesn't include the outlines")
