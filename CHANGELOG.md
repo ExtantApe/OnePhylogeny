@@ -8,9 +8,9 @@
 
 - **New Mac app identifier:** the desktop app's identifier is now `com.extantape.onephylogeny`. macOS treats it as a new app, so the first launch after updating starts with default settings and asks again for any permissions it needs. This happens once. Your project files are untouched. The shared OneOrigin guidelines now say every tool's identifier is `com.extantape.<tool>`.
 
-## 0.1.0-alpha.11 (2026-11-30)
+## 0.1.0-alpha.12 (2026-11-30)
 
-Not a security release. Hosts need do nothing; panels without `paleEcoregions` build and draw as before.
+Not a security release. Hosts need do nothing; panels without `paleEcoregions` build and draw as before. This carries the changes tagged as 0.1.0-alpha.11, which never reached npm because npm refused the upload. alpha.12 met the same refusal at first and was published once the packages' trusted publishers were reset.
 
 - **A paler tone on the region map for thin evidence (owner, 2026-11-30, relayed; ADR 0008):** a panel group can list `paleEcoregions`, a subset of its `ecoregions`, and validation refuses any other ID. `RegionMap` draws those zones lighter with a dashed outline and says in the legend, the accessible name, the titles and the table that they have less evidence. The Mac app's fallback table says it too. Panels without the list keep their checksum and map. Tested: new core, React and app tests with made-up groups; a one-off comparison with the previous build gave the same checksum and map markup for a panel without the list; contrast computed for each group colour; a made-up map viewed in headless Chrome on light and dark backgrounds. Not tested: real RESOLVE outlines (dashes may crowd on small or ragged shapes), the Mac app's window, Safari, a screen reader, or print.
 
