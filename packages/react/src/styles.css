@@ -61,3 +61,7 @@
 .ophy-map-context { fill: var(--ophy-border, #eaddd6); stroke: var(--ophy-surface, #fff); stroke-width: 0.6; }
 .ophy-map-region { stroke: var(--ophy-surface, #fff); stroke-width: 1; }
 .ophy-map-shared { stroke: #1a1a1a; stroke-width: 1.6; }
+/* Thin evidence: dashes carry the difference without relying on colour. Near-black reads on every pale fill. */
+.ophy-map-pale { stroke: #1a1a1a; stroke-width: 2; stroke-dasharray: 5 3; }
+.ophy-map-shared.ophy-map-pale { stroke-width: 3.2; }
+.ophy-swatch-pale { width: 12px; height: 12px; border: 1px dashed #1a1a1a; box-shadow: 0 0 0 1px #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }

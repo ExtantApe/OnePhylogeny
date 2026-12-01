@@ -45,3 +45,18 @@ describe('ecoregion tags (ADR 0008)', () => {
     expect(validatePanel(bad).filter((d) => d.code === 'bad-ecoregion')).toHaveLength(2)
   })
 })
+
+describe('pale ecoregions (thin sampling evidence, ADR 0008)', () => {
+  const group = (over: object) => panel({ groups: [{ id: 'a', label: 'A', coverage: [], evidence: [], ...over }] })
+  const refused = (over: object) => validatePanel(group(over)).filter((d) => d.code === 'bad-pale-ecoregion')
+  it("accepts a subset of the group's ecoregions", () => {
+    expect(refused({ ecoregions: [101, 102], paleEcoregions: [102] })).toEqual([])
+    expect(refused({ ecoregions: [101], paleEcoregions: [101] })).toEqual([])
+  })
+  it("refuses an ID that isn't one of the group's own ecoregions", () => {
+    expect(refused({ ecoregions: [101, 102], paleEcoregions: [102, 103] })).toMatchObject([{ severity: 'error', path: 'groups.0.paleEcoregions' }])
+    expect(refused({ paleEcoregions: [101] })).toHaveLength(1)
+    const two = panel({ groups: [{ id: 'a', label: 'A', coverage: [], evidence: [], ecoregions: [101] }, { id: 'b', label: 'B', coverage: [], evidence: [], ecoregions: [102], paleEcoregions: [101] }] })
+    expect(validatePanel(two).filter((d) => d.code === 'bad-pale-ecoregion')).toMatchObject([{ path: 'groups.1.paleEcoregions' }])
+  })
+})

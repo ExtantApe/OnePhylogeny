@@ -63,8 +63,10 @@ export function validatePanel(panel: Panel): Diagnostic[] {
   if (!panel.rules) error('no-rules', 'A panel must state the rules it is read with', 'rules')
   if (!panel.gates) error('no-gates', 'A panel must state the record checks its members passed', 'gates')
   if (!panel.groups.length) error('no-groups', 'A panel needs at least one group', 'groups')
-  for (const [i, g] of panel.groups.entries())
+  for (const [i, g] of panel.groups.entries()) {
     for (const e of g.ecoregions ?? []) if (!Number.isInteger(e) || e < 1 || e > 9999) error('bad-ecoregion', `Group ${g.id} names ecoregion ${String(e)}, which isn't a RESOLVE Ecoregions 2017 ID`, `groups.${i}.ecoregions`)
+    for (const e of g.paleEcoregions ?? []) if (!g.ecoregions?.includes(e)) error('bad-pale-ecoregion', `Group ${g.id} marks ecoregion ${String(e)} as pale, but it isn't one of the group's ecoregions`, `groups.${i}.paleEcoregions`)
+  }
   for (const [i, c] of (panel.claims ?? []).entries())
     if (!panel.groups.some((g) => g.id === c.a) || !panel.groups.some((g) => g.id === c.b) || !panel.windows?.some((w) => w.id === c.window)) error('unknown-claim', `A validated claim names ${c.a}, ${c.b} or ${c.window}, which isn't in this panel`, `claims.${i}`)
   if (!panel.windows?.length) error('no-windows', 'A panel needs at least one window', 'windows')

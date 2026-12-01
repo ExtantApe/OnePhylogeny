@@ -105,6 +105,29 @@ describe('panels from members', () => {
   })
 })
 
+describe('pale ecoregions in a built panel', () => {
+  const withGroupA = (over: { ecoregions?: number[]; paleEcoregions?: number[] }) => buildPanel({ ...input, settings: { ...settings, groups: settings.groups.map((g) => (g.id === 'a' ? { ...g, ...over } : g)) } }).panel
+  it('leaves a panel without them exactly as it was', () => {
+    const plain = withGroupA({ ecoregions: [101, 102] })
+    const empty = withGroupA({ ecoregions: [101, 102], paleEcoregions: [] })
+    expect(empty.checksum).toBe(plain.checksum)
+    expect(plain.groups.some((g) => 'paleEcoregions' in g)).toBe(false)
+    expect(empty.groups.some((g) => 'paleEcoregions' in g)).toBe(false)
+  })
+  it('seals them sorted and once each, and changes no comparison', () => {
+    const plain = withGroupA({ ecoregions: [101, 102, 103] })
+    const pale = withGroupA({ ecoregions: [101, 102, 103], paleEcoregions: [103, 102, 103] })
+    expect(pale.groups[0]!.paleEcoregions).toEqual([102, 103])
+    expect(pale.checksum).not.toBe(plain.checksum)
+    expect(pale.pairs).toEqual(plain.pairs)
+    expect(pale.groups.map((g) => g.coverage)).toEqual(plain.groups.map((g) => g.coverage))
+    expect(validatePanel(pale).filter((d) => d.severity === 'error')).toEqual([])
+  })
+  it("keeps a stray ID so validation can refuse it", () => {
+    expect(validatePanel(withGroupA({ ecoregions: [101], paleEcoregions: [999] })).map((d) => d.code)).toContain('bad-pale-ecoregion')
+  })
+})
+
 describe('evaluateQuery', () => {
   const bundle = buildPanel(input)
   const options = { queryId: 'q', runId: 'r' }

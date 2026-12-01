@@ -98,7 +98,7 @@ export type Profile = {
 export type PanelSettings = {
   id: Id
   version: string
-  groups: { id: Id; label: string; region?: string; ecoregions?: number[] }[]
+  groups: { id: Id; label: string; region?: string; ecoregions?: number[]; paleEcoregions?: number[] }[]
   notCovered: string[]
   validatedScope: string[]
   /** Named stretches of the reference, usually where amplicons fall. Without them the whole marker is one window. */
@@ -247,6 +247,11 @@ export type PanelGroup = {
    * ADR 0008). Whole ecoregions only, so a map never shows anything finer than the region already names.
    */
   ecoregions?: number[]
+  /**
+   * Those of this group's `ecoregions` with thin sampling evidence, which the region map shades paler (owner,
+   * 2026-11-30; ADR 0008). It changes how a zone is drawn and described, never how a sample is compared.
+   */
+  paleEcoregions?: number[]
   coverage: GroupCoverage[]
   /** `block` is an opaque label, so a panel doesn't reveal sampling sites. */
   evidence: { record: Id; use: EvidenceUse; provenanceClass: ProvenanceClass; originSource?: string; block?: string; study?: string }[]

@@ -2,6 +2,12 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-11-30: a paler tone on the region map
+
+- **Promises:** a pale ID outside the group's own ecoregions is refused; a panel without the list has the same checksum and map as before; the list changes no comparison; thin zones are lighter, dashed and described in words; a shared zone is pale only when every group tagging it says so.
+- **Covered:** `methods.test.ts` (the subset rule, including another group's ID and a group with no ecoregions); `build.test.ts` (same checksum with an empty list, sorted and unique, same sites and coverage, a stray ID reaching validation); `react.test.tsx` (fill, class, title, legend line, accessible name, table, shared zones, and the same markup with an empty list); `regionmap.test.tsx` in the app (the fallback table). A one-off comparison with the previous build, not kept as a test, gave the same checksum and markup.
+- **Gaps left:** dashes and contrast are stylesheet and colour choices with no test; the figures are in ADR 0008. Not seen with real outlines, in the Mac app, in Safari, with a screen reader or in print.
+
 ## 2026-11-22: the GenBank import after review
 
 Changes asked for in the review of the import, each with its proof. Payload tests went from 72 passing to 80, with 6 skipped unless a Postgres is asked for (was 5).
