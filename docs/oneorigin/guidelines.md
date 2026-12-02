@@ -62,7 +62,7 @@ Shared by every tool:
 
 - **Tile:** 896 × 896 on a 1024 canvas, corner radius 200, a vertical pastel gradient of a color from the earlier palette.
 - **Blocks and connectors:** cream `#fbf8f2` blocks with radius about 36 to 40, and 34 px brown `#4c312c` connectors with round joins (owner decision, 2026-11-11). Draw a connector's corners as one path, so the join applies; separate strokes that meet at a corner leave a notch.
-- **Badge:** the heart badge, exactly as in `icons/heart-badge.svg`, as the maker's mark, placed on "the one": the focal individual, selected taxon or tested sample.
+- **Badge:** the heart badge, exactly as in `icons/heart-badge.svg`, as the maker's mark, placed on the one: the focal individual, selected taxon or tested sample.
 - **Small sizes:** `brand/icon-small.svg` for 16 to 32 px, with the same tile and glyph, no badge, a larger tile and heavier lines. The full icon is used from 64 px up.
 - **Masters:** every repo must have `brand/icon.svg`, `brand/icon-small.svg` and `brand/icon-1024.png` (transparent, for `tauri icon`).
 - **A future tool** takes a pastel of another color from the earlier palette and its own glyph from the same blocks.
@@ -259,7 +259,7 @@ From a review of the first three repos on 2026-11-04, updated on 2026-11-07 afte
 - **Changing it:** a pull request here says which tools it affects, and those tools get a parity row until they catch up.
 - **Pull request checklist:**
   - Does this change something the family shares? Then update this page.
-  - Does it break a "must"? Then say why, or fix it.
+  - Does it break a rule marked must? Then say why, or fix it.
   - Does it add a shared control, status or file convention that the other tools should adopt? Then add a row to section 9.
 - **Review:** look at section 9 at each stage's end.
 
