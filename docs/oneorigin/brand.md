@@ -77,7 +77,7 @@ The shared parts, cut from the three icons without changing a value, are in [ico
 
 The interface colors below are also the earlier ones, and the apps and React packages still use them. Whether they move to the palette above isn't decided yet.
 
-Both React packages share these (colors from the earlier palette: orange `#cf8137`, pink `#e48185`, brown `#4c312c`), under their own prefixes (`op-`, `ot-`), so neither depends on the other:
+The React packages share these (colors from the earlier palette: orange `#cf8137`, pink `#e48185`, brown `#4c312c`), each under its own prefix (`op-`, `ot-`, `ophy-`), so none depends on another:
 
 - **Icons**: the same 24 × 24 line icons in `icons.tsx`, drawn from Lucide (ISC), 1.75 stroke, round caps and joins, `currentColor`. Shown next to text where a label helps; alone only in compact floating toolbars, always with `aria-label` and a visible tooltip on hover and keyboard focus (`data-tip`). Icons standing alone must say the action (a magnifier for zoom, not a bare +). Buttons are at least 32 px (WCAG asks 24); icon strokes keep 3:1 contrast; overlays use shape as well as color.
 - **Controls**: 32 px buttons, radius 8, 1 px border; floating toolbar at the top right of the canvas; cards and panels radius 10 with a soft shadow; focus ring 2 px, darker orange `#a65f20` on light backgrounds and `#e7a066` in dark mode (see Focus ring below).
