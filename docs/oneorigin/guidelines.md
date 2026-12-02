@@ -255,7 +255,7 @@ From a review of the first three repos on 2026-11-04, updated on 2026-11-07 afte
 
 ## 10. Keeping this true
 
-- **One source:** this folder in OnePhylogeny (`docs/oneorigin/`) is the source of truth. Each tool carries a copy in `brand/oneorigin/`, with `brand/oneorigin.lock` recording the source commit and a checksum of every file. CI fails when a copy is edited by hand, and warns when the source has moved ahead. Copies, not a dependency, so each tool still builds alone. Accepted by the owner on 2026-11-11.
+- **One source:** this folder in OnePhylogeny (`docs/oneorigin/`) is the source of truth. Each tool carries a copy in `brand/oneorigin/`, with `brand/oneorigin.lock` recording the source commit and a checksum of every file. CI fails when a copy is edited by hand, and warns when the source has moved ahead. Each tool holds a copy and none depends on another, so each still builds alone. Accepted by the owner on 2026-11-11.
 - **Changing it:** a pull request here says which tools it affects, and those tools get a parity row until they catch up.
 - **Pull request checklist:**
   - Does this change something the family shares? Then update this page.
