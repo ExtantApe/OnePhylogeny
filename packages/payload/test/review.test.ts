@@ -90,3 +90,26 @@ describe('reviewers of one site', () => {
     expect(((await payload.findByID({ collection: 'assignments' as never, id: onB.id })) as any).reviewStatus).toBe('pending')
   })
 })
+
+describe('kinds of analysis result', () => {
+  const make = (extra: Record<string, unknown>) => payload.create({ collection: 'assignments' as never, data: { subject: animal, panel: panel.id, summary: 'Consistent with A', result: resultFor(), site: 'A', ...extra } as never }) as unknown as Promise<any>
+  it('reads an ordinary result as a mitochondrial lineage result and names the panel as its method', async () => {
+    const r = await make({})
+    expect(r).toMatchObject({ kind: 'lineage', markerClass: 'mito', method: 'OnePhylogeny panel p', methodVersion: '1' })
+  })
+  it('refuses ancestry from a mitochondrial marker, and accepts it from a nuclear one with a named method', async () => {
+    await expect(make({ kind: 'ancestry', markerClass: 'mito', method: 'm' })).rejects.toThrow(/nuclear/)
+    expect(await make({ kind: 'ancestry', markerClass: 'nuclear', method: 'm', methodVersion: '2' })).toMatchObject({ kind: 'ancestry', markerClass: 'nuclear' })
+  })
+  it('refuses a haplotype from a nuclear marker, a non-lineage result with no method, and an unknown kind', async () => {
+    await expect(make({ kind: 'haplotype', markerClass: 'nuclear', method: 'm' })).rejects.toThrow(/mitochondrial/)
+    await expect(make({ kind: 'taxon', method: ' ' })).rejects.toThrow(/method/)
+    await expect(make({ kind: 'subspecies', method: 'm' })).rejects.toThrow()
+  })
+  it('never lets the kind, marker class or method change after the result is made', async () => {
+    const r = await make({})
+    for (const data of [{ kind: 'taxon' }, { markerClass: 'nuclear' }, { method: 'other' }, { methodVersion: '9' }]) {
+      await expect(payload.update({ collection: 'assignments' as never, id: r.id, data: data as never, user: admin })).rejects.toThrow(/can't be edited/)
+    }
+  })
+})
