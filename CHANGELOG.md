@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.13 (2026-12-04)
+
+Not a security release. Host action: none. Existing results read as mitochondrial lineage results, but rows saved before this release have no stored `kind` or `markerClass` until their next write, so a query filtering on those fields skips them until then.
 
 - **Analysis result kinds in the Payload plugin (owner decisions, relayed; issue 95):** each result now has a `kind` (`lineage`, `ancestry`, `taxon`, `haplotype` or `identity`, default `lineage`), a required `markerClass` (`mito` or `nuclear`, default `mito`), and a `method` and `methodVersion`. Existing results read as mitochondrial lineage results with no migration, because the defaults fill the new fields. A new lineage result with no method is stamped with its panel's key and version. Ancestry needs a nuclear marker, a haplotype needs a mitochondrial one, and any result that is not a lineage comparison must name its method; a mitochondrial result describes the maternal line only. The four fields are fixed once a result is made, like the rest of it. The admin label is now Analysis results. The lineage checks on the result body are unchanged and still apply to every kind, so the panel is still required. Tested: 4 new tests in `packages/payload/test/review.test.ts` (defaults and panel-named method, ancestry refused on a mitochondrial marker and accepted on a nuclear one, haplotype on a nuclear marker refused, missing method and unknown kind refused, all four fields locked after creation); the other 76 plugin tests still pass, `tsc` and `scripts/leak-check.sh` pass. Not tested: Postgres, a host that already stores results (the defaults are read, not written, for old rows), and result bodies for the new kinds, which have no schema yet.
 
