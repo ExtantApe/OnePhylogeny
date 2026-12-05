@@ -11,6 +11,14 @@ Covers the kind, marker class and method fields on results (alpha.13) and the fo
 - **Gaps left:** Postgres, REST and GraphQL writes, and the admin form were not run. Old rows without the new fields are covered by the review's probe, not by a kept test: the defaults are read, not written, and a test would need a raw insert the plugin never makes. Rows from before alpha.13 are skipped by a filter on `kind` until their next write; the CHANGELOG says so and nothing backfills them.
 - **Left out as overkill:** a test that every kind name appears in the select options; the list is one constant used by both the check and the field.
 
+## 2026-12-05: the Mac app's Test a claim tab
+
+Roadmap stage 9, part 3 (ADR 0013). Desktop tests went from 59 to 73: `hypothesis.test.tsx` (12 new), one in `app.test.tsx`, one in `platform-mac.test.tsx`. Nothing else changed.
+
+- **Promises:** the test is stated before anything can run, and Run stays off until it is stated and testable; changing the claim clears an older stated test; a verdict shows its citations (artifact, place inside it, run) and caveats, and a not refuted verdict is never called confirmed; an untestable claim gives its reason and has nothing to run; a panel file changed after the test was stated is a tool or data problem; the view writes nothing, builds nothing and calls no model; verdicts last for the session only; the store lists folders so no panel version is guessed.
+- **Covered:** claim building from the form for all four kinds, including each missing-field message; the preview workspace is built by the engine, so every hash is real. A false claim is refuted with its finding path and run id, and the write count is the same before and after stating and running. A true claim is not refuted. An unknown sample is untestable with the reason shown. A tampered panel gives tool or data problem. Distinct groups state and run. Every field is labelled and each claim kind shows its own fields. The empty and busy states. The tab exists in the app. The preview and Mac stores list only folders, sorted, none for a missing path, with no writes.
+- **Gaps left:** the changed-call and possibly-novel claims aren't run through the view, because the engine tests already cover their verdicts and the view treats every claim alike. Contrast, keyboard order and screen-reader names are in markup and the existing stylesheet with no automated check. Not seen in a real Mac window, with VoiceOver, or on real panels.
+
 ## 2026-11-30: a paler tone on the region map
 
 - **Promises:** a pale ID outside the group's own ecoregions is refused; a panel without the list has the same checksum and map as before; the list changes no comparison; thin zones are lighter, dashed and described in words; a shared zone is pale only when every group tagging it says so.

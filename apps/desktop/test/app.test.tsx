@@ -86,6 +86,14 @@ describe('the Mac app, clicked through', () => {
     expect(await screen.findByText('No panel versions are built yet.')).toBeTruthy()
   })
 
+  it('has a Test a claim tab that states a test before anything can run', async () => {
+    await openProfile()
+    tab('Test a claim')
+    expect(await screen.findByRole('heading', { name: 'Test a claim' })).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Run the test' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText(/Verdicts aren't saved/)).toBeTruthy()
+  })
+
   it('suggests a reference and genetic code, and sets them only when chosen', async () => {
     await openProfile()
     // A marker not known to be mitochondrial gets no suggestion, and says why.
