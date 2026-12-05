@@ -112,4 +112,16 @@ describe('kinds of analysis result', () => {
       await expect(payload.update({ collection: 'assignments' as never, id: r.id, data: data as never, user: admin })).rejects.toThrow(/can't be edited/)
     }
   })
+  it('treats a whitespace-only lineage method as blank and stores trimmed text', async () => {
+    expect(await make({ method: '   ', methodVersion: '  ' })).toMatchObject({ method: 'OnePhylogeny panel p', methodVersion: '1' })
+    expect(await make({ kind: 'taxon', method: '  m  ', methodVersion: ' 3 ' })).toMatchObject({ method: 'm', methodVersion: '3' })
+  })
+  it('requires a method version, and limits the length of the method and its version', async () => {
+    await expect(make({ kind: 'taxon', method: 'm' })).rejects.toThrow(/version/)
+    await expect(make({ kind: 'taxon', method: 'm', methodVersion: '   ' })).rejects.toThrow(/version/)
+    await expect(make({ method: 'm' })).rejects.toThrow(/version/)
+    await expect(make({ kind: 'taxon', method: 'x'.repeat(201), methodVersion: '1' })).rejects.toThrow()
+    await expect(make({ kind: 'taxon', method: 'm', methodVersion: 'v'.repeat(65) })).rejects.toThrow()
+    expect(await make({ kind: 'taxon', method: 'x'.repeat(200), methodVersion: 'v'.repeat(64) })).toMatchObject({ kind: 'taxon' })
+  })
 })
