@@ -2,6 +2,15 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-05: analysis result kinds and method checks
+
+Covers the kind, marker class and method fields on results (alpha.13) and the follow-up that checks the method and its version. Payload tests went from 84 passing to 86, with 6 skipped unless a Postgres is asked for.
+
+- **Promises:** a result without a kind or marker class reads as a mitochondrial lineage result; ancestry needs a nuclear marker and a haplotype a mitochondrial one; a result that isn't a lineage comparison names its method; every new result carries a method version; method and version have a length limit and are saved trimmed; kind, marker class, method and version can't change after a result is made; old rows still read, approve and save.
+- **Covered** (`packages/payload/test/review.test.ts`, 'kinds of analysis result'): the defaults and the panel-named method; ancestry from a mitochondrial marker refused and from a nuclear one accepted; haplotype from a nuclear marker, a blank method on a taxon result and an unknown kind refused; all four fields locked on update. Added in this pass: a whitespace-only lineage method becomes the panel's method and version, and other methods are stored trimmed; a missing or blank version is refused for a taxon result and for a lineage result that names its own method; 201-character methods and 65-character versions are refused, and 200 and 64 are accepted.
+- **Gaps left:** Postgres, REST and GraphQL writes, and the admin form were not run. Old rows without the new fields are covered by the review's probe, not by a kept test: the defaults are read, not written, and a test would need a raw insert the plugin never makes. Rows from before alpha.13 are skipped by a filter on `kind` until their next write; the CHANGELOG says so and nothing backfills them.
+- **Left out as overkill:** a test that every kind name appears in the select options; the list is one constant used by both the check and the field.
+
 ## 2026-11-30: a paler tone on the region map
 
 - **Promises:** a pale ID outside the group's own ecoregions is refused; a panel without the list has the same checksum and map as before; the list changes no comparison; thin zones are lighter, dashed and described in words; a shared zone is pale only when every group tagging it says so.
