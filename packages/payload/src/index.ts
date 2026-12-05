@@ -101,6 +101,8 @@ const supersedeOthers = (panels: string): CollectionAfterChangeHook => async ({ 
 }
 
 export const RESULT_KINDS = ['lineage', 'ancestry', 'taxon', 'haplotype', 'identity'] as const
+export const METHOD_MAX = 200
+export const METHOD_VERSION_MAX = 64
 export const MARKER_CLASSES = ['mito', 'nuclear'] as const
 
 const assignmentBeforeChange = (panels: string, againstShown: boolean, tenantField: string): CollectionBeforeChangeHook => async ({ data, originalDoc, operation, req }) => {
@@ -117,8 +119,14 @@ const assignmentBeforeChange = (panels: string, againstShown: boolean, tenantFie
     if (!(MARKER_CLASSES as readonly string[]).includes(markerClass)) fail(`Unknown marker class: ${markerClass}.`)
     if (kind === 'ancestry' && markerClass !== 'nuclear') fail('Only a nuclear result can give ancestry. A mitochondrial result describes the maternal line only.')
     if (kind === 'haplotype' && markerClass !== 'mito') fail('A haplotype result comes from a mitochondrial marker.')
+    // Whitespace counts as empty, and what is stored is the trimmed text.
+    if (typeof data.method === 'string') data.method = data.method.trim()
+    if (typeof data.methodVersion === 'string') data.methodVersion = data.methodVersion.trim()
     if (kind !== 'lineage' && !String(data.method ?? '').trim()) fail('A result that is not a lineage comparison must name its method.')
-    if (kind === 'lineage' && !data.method) { data.method = `OnePhylogeny panel ${panel.key}`; data.methodVersion = data.methodVersion ?? panel.version }
+    if (kind === 'lineage' && !data.method) { data.method = `OnePhylogeny panel ${panel.key}`; data.methodVersion = data.methodVersion || panel.version }
+    if (!String(data.methodVersion ?? '').trim()) fail('A result must give the version of its method.')
+    if (String(data.method).length > METHOD_MAX) fail(`The method name can be at most ${METHOD_MAX} characters.`)
+    if (String(data.methodVersion).length > METHOD_VERSION_MAX) fail(`The method version can be at most ${METHOD_VERSION_MAX} characters.`)
     data.panelShownAsExploratory = shown
     const result = data.result as Result
     const problems = validateResult(result).filter((d) => d.severity === 'error')
@@ -233,8 +241,8 @@ export const onePhylogeny = (options: OnePhylogenyPluginOptions = {}): Plugin =>
       { name: 'summary', type: 'text', required: true },
       { name: 'kind', type: 'select', required: true, defaultValue: 'lineage', index: true, options: [...RESULT_KINDS], admin: { description: 'What the analysis found. Lineage is the panel comparison; ancestry is nuclear proportions; taxon names a taxon at any rank; haplotype and identity are the rest.' } },
       { name: 'markerClass', type: 'select', required: true, defaultValue: 'mito', index: true, options: [...MARKER_CLASSES], admin: { description: 'Mitochondrial results describe the maternal line only. Only a nuclear ancestry result may say an animal is of mixed origin.' } },
-      { name: 'method', type: 'text', admin: { description: 'The name of the method that made this result.' } },
-      { name: 'methodVersion', type: 'text', admin: { description: 'The version of that method.' } },
+      { name: 'method', type: 'text', maxLength: METHOD_MAX, admin: { description: 'The name of the method that made this result.' } },
+      { name: 'methodVersion', type: 'text', maxLength: METHOD_VERSION_MAX, admin: { description: 'The version of that method.' } },
       { name: 'result', type: 'json', required: true, admin: { description: 'The OnePhylogeny result, stored exactly as computed.' } },
       ...relation('importRun', r.importRuns, checkedWhenMade),
       { name: 'reviewStatus', type: 'select', required: true, defaultValue: 'pending', index: true, options: ['pending', 'approved', 'rejected', 'withdrawn'] },
