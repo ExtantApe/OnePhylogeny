@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mocked Tauri file system: this checks how the Mac app saves, not the real disk.
-const fs = vi.hoisted(() => ({ files: new Map<string, string>(), written: [] as string[], failWrite: false, failRename: null as unknown, failRemove: null as unknown, workspace: '/ws' as string | undefined }))
+const fs = vi.hoisted(() => ({ files: new Map<string, string>(), written: [] as string[], failWrite: false, failRename: null as unknown, failRemove: null as unknown, workspace: '/ws' as string | undefined, dirs: new Map<string, { name: string; isDirectory: boolean }[]>() }))
 vi.mock('@tauri-apps/plugin-store', () => ({ load: async () => ({ get: async () => fs.workspace, set: async () => {} }) }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), ask: vi.fn() }))
 vi.mock('@tauri-apps/plugin-fs', () => ({
-  exists: async (p: string) => fs.files.has(p),
+  exists: async (p: string) => fs.files.has(p) || fs.dirs.has(p),
   mkdir: async () => {},
-  readDir: async () => [],
+  readDir: async (p: string) => fs.dirs.get(p) ?? [],
   readFile: async (p: string) => (p.endsWith('.ab1') ? new Uint8Array([65, 66, 73, 70]) : Promise.reject(new Error(`no file ${p}`))),
   readTextFile: async (p: string) => fs.files.get(p) ?? Promise.reject(new Error(`no file ${p}`)),
   writeTextFile: async (p: string, text: string, opts?: { append?: boolean }) => {
@@ -41,9 +41,20 @@ beforeEach(() => {
   fs.failRename = null
   fs.failRemove = null
   fs.workspace = '/ws'
+  fs.dirs.clear()
 })
 
 describe('the Mac store', () => {
+  it('lists the folders inside a folder, sorted, and none for a missing one', async () => {
+    const { store, list } = await createMacPlatform()
+    fs.dirs.set('/ws/profiles/demo/panels', [{ name: 'p-2', isDirectory: true }, { name: 'notes.txt', isDirectory: false }, { name: 'p-1', isDirectory: true }])
+    expect(await store.folders!('profiles/demo/panels')).toEqual(['p-1', 'p-2'])
+    expect(await list('profiles/demo/panels')).toEqual(['p-1', 'p-2'])
+    expect(await store.folders!('profiles/demo/results')).toEqual([])
+    // Listing only reads.
+    expect(fs.written).toEqual([])
+  })
+
   it('replaces a file whole, through a temporary file', async () => {
     const { store } = await createMacPlatform()
     await store.write('a/panel.json', 'one')

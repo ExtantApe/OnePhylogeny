@@ -40,6 +40,8 @@ export function createPreviewPlatform(): Platform {
       read: async (p) => { const v = files.get(p); if (v === undefined) throw new Error(`No file ${p}`); return v },
       write: async (p, t) => void files.set(p, t),
       exists: async (p) => files.has(p),
+      // Only names that hold something deeper are folders; a file directly inside the folder isn't one.
+      folders: async (dir) => [...new Set([...files.keys()].filter((k) => k.startsWith(`${dir}/`)).map((k) => k.slice(dir.length + 1).split('/')).filter((parts) => parts.length > 1).map((parts) => parts[0]!))].sort(),
     },
     list: async (dir) => seen(dir),
     fetch: async (url, init) => {

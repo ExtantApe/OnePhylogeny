@@ -8,6 +8,7 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import type { Platform, Settings } from './platform'
 import { PREVIEW_SAMPLE } from './platform-preview'
 import { CompareRuns } from './CompareRuns'
+import { HypothesisTab } from './HypothesisTab'
 import { RegionMapSection } from './RegionMapSection'
 import { emptyStudySession, StudyTab, type StudySession } from './StudyTab'
 import { TraceInput } from './Traces'
@@ -40,8 +41,8 @@ const PROVENANCE: { value: ProvenanceClass; label: string }[] = [
   { value: 'origin-reported', label: 'Origin reported by a source' },
   { value: 'seized', label: 'Seized' }, { value: 'ex-situ', label: 'Ex-situ' }, { value: 'zoo', label: 'Zoo' },
 ]
-type Tab = 'setup' | 'study' | 'records' | 'panel' | 'sample' | 'tree' | 'log'
-const TABS: { id: Tab; label: string }[] = [{ id: 'setup', label: 'Setup' }, { id: 'study', label: 'Study' }, { id: 'records', label: 'Records' }, { id: 'panel', label: 'Panel' }, { id: 'sample', label: 'Test a sample' }, { id: 'tree', label: 'Tree' }, { id: 'log', label: 'Log' }]
+type Tab = 'setup' | 'study' | 'records' | 'panel' | 'sample' | 'claim' | 'tree' | 'log'
+const TABS: { id: Tab; label: string }[] = [{ id: 'setup', label: 'Setup' }, { id: 'study', label: 'Study' }, { id: 'records', label: 'Records' }, { id: 'panel', label: 'Panel' }, { id: 'sample', label: 'Test a sample' }, { id: 'claim', label: 'Test a claim' }, { id: 'tree', label: 'Tree' }, { id: 'log', label: 'Log' }]
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled'
 const emptyCuration: Curation = { schemaVersion: 1, records: {} }
 const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean)
@@ -240,6 +241,7 @@ export function App({ platform }: { platform: Platform }) {
           setPanelState({ panel: out.bundle.panel, sequences: out.bundle.sequences, diagnostics: out.diagnostics, validation: out.validation, unassigned: out.unassigned })
         })} />}
         {tab === 'sample' && <SampleTab profile={profile} platform={platform} hasPanel={Boolean(panelState)} attempt={attempt} context={engine} />}
+        {tab === 'claim' && <HypothesisTab profile={profile} platform={platform} context={engine} attempt={attempt} busy={Boolean(busy)} />}
         {tab === 'tree' && <TreeTab profile={profile} edit={edit} platform={platform} records={records} attempt={attempt} run={(w) => buildTree(engine(), profile, { absoluteDir: platform.root()!, ...(w ? { window: w } : {}) })} hasRun={Boolean(runId)} />}
         {tab === 'log' && <section className="pane"><p className="muted">{runId ? `Run ${runId}` : 'No run yet'}</p><EventLog events={events} />{runId && P && <button onClick={() => platform.reveal(`${P.run(runId)}/run.json`)}>Show run files</button>}</section>}
         </TabBoundary>

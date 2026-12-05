@@ -22,6 +22,11 @@ export async function createMacPlatform(): Promise<Platform> {
     if (!root) throw new Error('Choose a workspace folder first')
     return `${root}/${p}`
   }
+  // The folders inside a folder, sorted; none if it doesn't exist. Reads only.
+  const folders = async (dir: string) => {
+    if (!(await exists(full(dir)))) return []
+    return (await readDir(full(dir))).filter((e) => e.isDirectory).map((e) => e.name).sort()
+  }
   return {
     kind: 'mac',
     // No signing key yet, so releases have no update file. Add checkForUpdates back with the key.
@@ -60,11 +65,9 @@ export async function createMacPlatform(): Promise<Platform> {
         await writeTextFile(file, text, { append: true })
       },
       exists: (p) => exists(full(p)),
+      folders: (p) => folders(p),
     },
-    list: async (dir) => {
-      if (!(await exists(full(dir)))) return []
-      return (await readDir(full(dir))).filter((e) => e.isDirectory).map((e) => e.name).sort()
-    },
+    list: (dir) => folders(dir),
     // The browser engine can't call NCBI directly, so requests go through the app's native HTTP layer.
     fetch: (url, init) => nativeFetch(url, init),
     tools: {

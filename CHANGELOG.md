@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Test a claim, a read-only view in the Mac app (roadmap stage 9, part 3, ADR 0013):** a new Test a claim tab takes one of the four closed claims, shows the stated test (method, rule, what each verdict will mean, and the saved artifacts it will read with their hashes), and runs it only when asked. The verdict is written out with its citations in a captioned table (artifact, where inside it, the run that made it), its caveats and any problems found, and a verdict list for the session. It uses `testHypothesis` and `runHypothesis` from the engine: nothing is built, fetched, saved or sent, no model is called, and verdicts aren't kept after the app closes. The app's store now lists folders (`folders()`), which the engine needs to find panel versions and results without guessing one. Tested: 14 new desktop tests (12 in a new file, 1 in the app test, 1 for the Mac store) on a made-up preview workspace with real recorded hashes (a false claim refuted with its finding and run, a true one not refuted and not called confirmed, an untestable claim with its reason, a tool or data problem after a panel file changes, an older stated test cleared when the claim changes, every field labelled, and no write after the workspace is built), and the Mac store's folder listing against a mocked file system. Not tested: a real Mac window with VoiceOver, and real panels.
+
 ## 0.1.0-alpha.13 (2026-12-04)
 
 Not a security release. Host action: none. Existing results read as mitochondrial lineage results, but rows saved before this release have no stored `kind` or `markerClass` until their next write, so a query filtering on those fields skips them until then.
