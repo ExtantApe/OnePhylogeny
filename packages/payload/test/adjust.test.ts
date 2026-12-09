@@ -19,6 +19,8 @@ let panel: any
 let animal: string
 let ownedAnimal: string
 let ownsCalls: unknown[] = []
+let hostHookThrows = false
+let ruleAnswer: ((u: U | null) => unknown) | null = null
 let ownsAnswer: (u: U | null, subject: unknown) => unknown = () => false
 
 beforeAll(async () => {
@@ -31,12 +33,12 @@ beforeAll(async () => {
       onePhylogeny({
         relations: { subject: 'animals' },
         manageAccess: (({ req }: any) => me(req)?.role === 'admin') as never,
-        reviewAccess: (({ req }: any) => (me(req)?.role === 'admin' ? true : me(req)?.role === 'genealogist' ? { site: { equals: me(req)!.site } } : false)) as never,
+        reviewAccess: (({ req }: any) => (ruleAnswer ? ruleAnswer(me(req)) : me(req)?.role === 'admin' ? true : me(req)?.role === 'genealogist' ? { site: { equals: me(req)!.site } } : false)) as never,
         readReleasedAccess: (({ req }: any) => (me(req) ? { site: { equals: me(req)!.site } } : false)) as never,
         tenantField: 'site',
         adjust: { ownsSubject: ({ req, subject }: any) => { ownsCalls.push(subject); return ownsAnswer(me(req), subject) } },
       }),
-      (config) => ({ ...config, collections: config.collections!.map((c) => (c.slug === 'assignments' ? { ...c, fields: [...c.fields, { name: 'site', type: 'text' }] } : c)) }),
+      (config) => ({ ...config, collections: config.collections!.map((c) => (c.slug === 'assignments' ? { ...c, fields: [...c.fields, { name: 'site', type: 'text' }], hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), ({ doc }: any) => { if (hostHookThrows) throw new Error('host hook failed'); return doc }] } } : c)) }),
     ],
   }) })
   animal = String((await payload.create({ collection: 'animals', data: { name: 'Made-up' } })).id)
@@ -81,13 +83,14 @@ describe('a permitted reviewer adjusts a released result', () => {
     expect(log).toHaveLength(1)
     expect(log[0]).toMatchObject({ action: 'verified', by: 'g1', note: 'Looks right.' })
   })
-  it('keeps every entry, oldest first, and two at once are both kept', async () => {
+  it('keeps every entry, oldest first, and two at once never lose one', async () => {
     const r = await released()
-    await Promise.all([run(reviewerA, { id: r.id, action: 'verify', note: 'one' }), run(reviewerA, { id: r.id, action: 'verify', note: 'two' })])
-    await run(reviewerA, { id: r.id, action: 'adjust', summary: 'New text', note: 'three' })
+    await run(reviewerA, { id: r.id, action: 'verify', note: 'one' })
+    await run(reviewerA, { id: r.id, action: 'adjust', summary: 'New text', note: 'two' })
+    await run(reviewerA, { id: r.id, action: 'verify', note: 'three' })
     const log = await logOf(r.id)
-    expect(log.map((e) => e.note).sort()).toEqual(['one', 'three', 'two'])
-    expect(log[2].note).toBe('three')
+    expect(log.map((e) => e.note)).toEqual(['one', 'two', 'three'])
+    expect(log.map((e) => e.previousSummary)).toEqual(['Consistent with A', 'Consistent with A', 'New text'])
   })
   it('a maintainer may adjust too', async () => {
     const r = await released('B')
@@ -192,18 +195,70 @@ describe('who can read the log', () => {
   })
 })
 
-describe('a result changed by someone else meanwhile', () => {
-  it('is refused instead of overwritten, and no entry is written', async () => {
+describe('two reviewers at once', () => {
+  it('never lose a change: every success has its entry, and each entry names the summary it replaced', async () => {
+    for (let round = 0; round < 5; round++) {
+      const r = await released()
+      const settled = await Promise.allSettled([run(reviewerA, { id: r.id, action: 'adjust', summary: 'First', note: 'a' }), run(reviewerA, { id: r.id, action: 'adjust', summary: 'Second', note: 'b' }), run(reviewerA, { id: r.id, action: 'verify', note: 'v' })])
+      const ok = settled.filter((x) => x.status === 'fulfilled').length
+      for (const x of settled) if (x.status === 'rejected') expect(String((x.reason as Error).message)).toMatch(/changed while|retry/i)
+      const log = await logOf(r.id)
+      expect(log).toHaveLength(ok)
+      expect(ok).toBeGreaterThanOrEqual(1)
+      let expected = 'Consistent with A'
+      for (const e of log) { expect(e.previousSummary).toBe(expected); expected = e.summary }
+      expect((await doc(r.id)).summary).toBe(expected)
+    }
+  })
+})
+
+describe('what the host\'s rules may answer', () => {
+  it('only true or a real query lets a reviewer through, for verify and for adjust', async () => {
     const r = await released()
-    const first = run(reviewerA, { id: r.id, action: 'adjust', summary: 'First', note: 'a' })
-    const second = run(reviewerA, { id: r.id, action: 'adjust', summary: 'Second', note: 'b' })
-    const settled = await Promise.allSettled([first, second])
-    const ok = settled.filter((s) => s.status === 'fulfilled').length
-    const log = await logOf(r.id)
-    expect(log).toHaveLength(ok)
-    expect(ok).toBeGreaterThanOrEqual(1)
-    const finalSummary = (await doc(r.id)).summary
-    expect(log.some((e) => e.summary === finalSummary)).toBe(true)
+    for (const loose of [0, '', {}, [], 1, 'yes', undefined, null, false, NaN]) {
+      ruleAnswer = () => loose
+      await expect(run(reviewerA, { id: r.id, action: 'verify', note: 'x' })).rejects.toThrow()
+      await expect(run(reviewerA, { id: r.id, action: 'adjust', summary: 'Changed', note: 'x' })).rejects.toThrow()
+    }
+    ruleAnswer = null
+    expect(await logOf(r.id)).toHaveLength(0)
+    expect((await doc(r.id)).summary).toBe('Consistent with A')
+  })
+  it('does not ask who owns the animal of someone who may not review at all', async () => {
+    const r = await released()
+    ownsCalls = []
+    await expect(run(memberA, { id: r.id, action: 'verify', note: 'x' })).rejects.toThrow(/can't review/i)
+    expect(ownsCalls).toHaveLength(0)
+  })
+  it('refuses to start with an ownsSubject that is not a function', async () => {
+    for (const bad of [undefined, 'no', false, {}]) {
+      await expect(buildConfig({ secret: 's', telemetry: false, typescript: { autoGenerate: false }, db: mongooseAdapter({ url: mongo.getUri('adjust-bad') }), collections: [{ slug: 'users', auth: true, fields: [] }], plugins: [onePhylogeny({ adjust: { ownsSubject: bad as never } })] })).rejects.toThrow(/ownsSubject/)
+    }
+  })
+})
+
+describe('transactions', () => {
+  it('refuses when the database gives no transaction, writing nothing', async () => {
+    const r = await released()
+    const req = await createLocalReq({ user: reviewerA as never }, payload)
+    const real = (await import('payload')).initTransaction
+    void real
+    const orig = (payload.db as any).beginTransaction
+    ;(payload.db as any).beginTransaction = async () => null
+    try { await expect(adjustResult(payload, { id: r.id, action: 'adjust', summary: 'X', note: 'n', req } as never)).rejects.toThrow(/transaction/i) } finally { (payload.db as any).beginTransaction = orig }
+    expect(await logOf(r.id)).toHaveLength(0)
+    expect((await doc(r.id)).summary).toBe('Consistent with A')
+  })
+  it('leaves nothing behind when the host\'s afterChange hook throws, even inside the caller\'s own transaction', async () => {
+    const r = await released()
+    const req = await createLocalReq({ user: reviewerA as never }, payload)
+    const { initTransaction, commitTransaction } = await import('payload')
+    await initTransaction(req)
+    hostHookThrows = true
+    try { await expect(adjustResult(payload, { id: r.id, action: 'adjust', summary: 'caller-tx', note: 'n', req } as never)).rejects.toThrow() } finally { hostHookThrows = false }
+    try { await commitTransaction(req) } catch { /* already aborted */ }
+    expect((await doc(r.id)).summary).toBe('Consistent with A')
+    expect(await logOf(r.id)).toHaveLength(0)
   })
 })
 
