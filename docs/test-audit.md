@@ -2,6 +2,15 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-09: verifying and adjusting a released result (K892)
+
+Covers the Payload plugin's opt-in `adjust` option. `packages/payload` went from 86 to 110 tests, 24 of them new in `test/adjust.test.ts`.
+
+- **Promises:** only a permitted reviewer of a released result can verify or adjust it; nobody reviews their own animal's result; every change has exactly one log entry and the log can't be written through the API; the computed result never changes; two reviewers at once lose nothing.
+- **Covered:** each of those, including refusals (other site, member, signed out, pending and rejected results, no subject, loose host answers such as `0`, `{}` and `1`, a throwing or promise-rejecting `ownsSubject`), the plain-update lock on `summary`, no log reads for non-maintainers, no transaction available, a host `afterChange` hook that throws inside the caller's own transaction, and the endpoint's status codes.
+- **Gaps left:** the two-at-once race on Postgres (the review ran it by hand; CI has only Mongo for this plugin). A host's keeper notice is the host's own hook.
+- **Left out as overkill:** GraphQL and REST variants of the same refusals; they run the same hooks and access functions as the Local API.
+
 ## 2026-12-08: overlapping curation saves
 
 Covers `saveCuration` when two decisions are saved before the first finishes. Engine tests went from 80 to 82.

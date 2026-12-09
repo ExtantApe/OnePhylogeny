@@ -89,6 +89,27 @@ Each record becomes an external sample: `public-database`, `GenBank`, the access
 
 Running it twice makes nothing new and lists the accessions already held. `genBankToExternalSample(record)` does the mapping alone. The test fixture is five real public records in `fixtures/external/`.
 
+## Verifying and adjusting a released result
+
+Results never change after they are made. When a genealogist has looked at one and wants to confirm it, or to correct the line people read, turn on `adjust`:
+
+```ts
+onePhylogeny({
+  adjust: { ownsSubject: async ({ req, subject }) => await isKeeper(req.user, subject) },
+})
+```
+
+A signed-in reviewer then calls `adjustResult(payload, { id, action: 'verify' | 'adjust', note, summary?, req })`, or posts the same to `/api/onephylogeny/adjust`. `verify` records that they checked it. `adjust` replaces the summary text and keeps the computed `result` exactly as it was. Both need a note saying why, and both add one entry to the `assignment-reviews` collection: who, when, the action, the note, and the summary before and after. The entry and the change are saved in one transaction, so there is never one without the other. Nobody can write or delete log entries through the API. Your own server code could, since it can also set the context flag `onePhylogenyAdjusting` that lets a summary change; that is trusted code and the plugin doesn't guard against it.
+
+- Only a **released** (approved) result can be verified or adjusted.
+- The caller must pass your `reviewAccess` rule, and read the result. A reviewer limited to one site can't touch another site's results.
+- **Nobody reviews their own animal's result.** `ownsSubject` is yours to write, since the plugin doesn't know who keeps an animal. Anything but a plain `false` refuses, including an error, a missing subject and a maintainer. Leave `adjust` out and the endpoint and log don't exist.
+- Two reviewers at once: each entry takes a numbered slot for its result, and a slot can be used once (a unique index), so the loser is rolled back with a 409 and retries. One can't overwrite the other unseen, and a verify can't certify a summary an adjust has just replaced.
+- Needs a database that gives transactions. Without one the call refuses and writes nothing, since a change must never be saved without its entry. If the call fails inside your own transaction, the plugin aborts it, as Payload's own operations do.
+- Your `reviewAccess` must answer `true` or a non-empty query. Anything else (`0`, `''`, `{}`, `1`) refuses, and your rule is checked before `ownsSubject` is asked.
+- The log can be read by maintainers and by a reviewer whose rule is plain `true`. A reviewer limited to a site can't read it through the API.
+- The notice to an animal's keeper isn't built in. Add your own `afterChange` hook on the results collection; it fires when the summary changes.
+
 ## On its own, and with others
 
 **On its own:** the plugin needs only Payload. Samples and results point at your own collections, and it doesn't need OnePedigree, OneTaxonomy or any EXTANT APE Payload plugin.
