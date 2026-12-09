@@ -48,6 +48,18 @@ export const adjustSettings = (assignments: string, options: AdjustOptions, revi
   return ({ assignments, reviews: options.slug ?? 'assignment-reviews', slug: options.slug ?? 'assignment-reviews', ownsSubject: options.ownsSubject, review })
 }
 
+/** `{}`, `{ and: [] }`, `{ or: [{}] }` and the like match everything, so they are not a rule. */
+const emptyQuery = (q: unknown): boolean => {
+  if (q === null || typeof q !== 'object' || Array.isArray(q)) return true
+  const keys = Object.keys(q)
+  if (!keys.length) return true
+  return keys.every((k) => {
+    const list = (q as Record<string, unknown>)[k]
+    return (k === 'and' || k === 'or') && Array.isArray(list) && (list.length === 0 || list.some(emptyQuery))
+  })
+}
+const CLASH = /duplicate|unique|E11000|23505|write conflict|retry your operation|TransientTransactionError|could not serialize|40001/i
+
 /**
  * A permitted reviewer verifies a released result, or replaces its summary, and says why. Runs as the caller: they must be
  * able to read and update the result, and may not own its subject. The computed result is never touched. Each call adds one
@@ -76,7 +88,7 @@ export async function adjustResult(payload: Payload, input: AdjustInput): Promis
 
     // The host's review rule decides who may change a result. Only true or a non-empty query lets anyone through.
     const rule = await settings.review({ req, id: input.id } as never) as unknown
-    const isQuery = rule !== null && typeof rule === 'object' && !Array.isArray(rule) && Object.keys(rule).length > 0 && Object.getPrototypeOf(rule) === Object.prototype
+    const isQuery = rule !== null && typeof rule === 'object' && !Array.isArray(rule) && Object.getPrototypeOf(rule) === Object.prototype && !emptyQuery(rule)
     if (rule !== true && !isQuery) return fail("You can't review this result.", 403)
     if (rule !== true) {
       const allowed = await payload.count({ collection: settings.assignments as never, where: { and: [{ id: { equals: input.id } }, rule as never] } as never, req, overrideAccess: true })
@@ -92,16 +104,17 @@ export async function adjustResult(payload: Payload, input: AdjustInput): Promis
     // Each entry takes the next numbered slot for this result, and a slot can be taken once (unique index). Two reviewers
     // racing for the same slot can't both win: the loser is rolled back and told to retry. Verify takes a slot too, so it
     // can't certify a summary that an adjust has just replaced.
-    const taken = await payload.count({ collection: settings.reviews as never, where: { assignment: { equals: input.id } } as never, req, overrideAccess: true })
+    const slots = await payload.find({ collection: settings.reviews as never, where: { assignment: { equals: input.id } } as never, select: { slot: true } as never, depth: 0, pagination: false, req, overrideAccess: true })
+    const next = Math.max(0, ...(slots.docs as { slot?: string }[]).map((d) => Number(String(d.slot).split(':').pop()) || 0)) + 1
     const previous = String(doc.summary ?? '')
     try {
       await payload.create({
         collection: settings.reviews as never,
-        data: { assignment: input.id, slot: `${String(input.id)}:${taken.totalDocs + 1}`, action: input.action === 'adjust' ? 'adjusted' : 'verified', by: String(req.user.id), at: new Date().toISOString(), note, previousSummary: previous, summary: input.action === 'adjust' ? summary : previous } as never,
+        data: { assignment: input.id, slot: `${String(input.id)}:${next}`, action: input.action === 'adjust' ? 'adjusted' : 'verified', by: String(req.user.id), at: new Date().toISOString(), note, previousSummary: previous, summary: input.action === 'adjust' ? summary : previous } as never,
         req, overrideAccess: true, depth: 0,
       })
     } catch (error) {
-      if (/duplicate|unique|E11000|23505/i.test(String((error as Error)?.message) + JSON.stringify((error as { cause?: unknown })?.cause ?? ''))) return fail('This result changed while you were reviewing it. Open it again and retry.', 409)
+      if (CLASH.test(String((error as Error)?.message) + JSON.stringify((error as { cause?: unknown })?.cause ?? ''))) return fail('This result changed while you were reviewing it. Open it again and retry.', 409)
       throw error
     }
     let result: Record<string, unknown> = doc
@@ -114,7 +127,7 @@ export async function adjustResult(payload: Payload, input: AdjustInput): Promis
         data: { summary } as never,
         req: scoped, overrideAccess: false, depth: 0,
       })
-      if (done.errors?.length) return fail(String((done.errors[0] as { message?: string }).message ?? 'The change was refused.'), 400)
+      if (done.errors?.length) { if (CLASH.test(String((done.errors[0] as { message?: string }).message))) return fail('This result changed while you were reviewing it. Open it again and retry.', 409); throw new APIError('The change could not be saved.', 500) }
       if (!done.docs.length) return fail('This result changed while you were reviewing it. Open it again and retry.', 409)
       result = done.docs[0] as unknown as Record<string, unknown>
     }
@@ -123,6 +136,8 @@ export async function adjustResult(payload: Payload, input: AdjustInput): Promis
   } catch (error) {
     // Payload's own operations abort the transaction on an error, and so does this, whoever opened it.
     if (await req.transactionID) await killTransaction(req)
+    // A write conflict between two reviewers is the same answer on every database: retry.
+    if (!(error instanceof Refusal) && CLASH.test(String((error as Error)?.message))) return fail('This result changed while you were reviewing it. Open it again and retry.', 409)
     throw error
   }
 }

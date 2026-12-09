@@ -201,7 +201,7 @@ describe('two reviewers at once', () => {
       const r = await released()
       const settled = await Promise.allSettled([run(reviewerA, { id: r.id, action: 'adjust', summary: 'First', note: 'a' }), run(reviewerA, { id: r.id, action: 'adjust', summary: 'Second', note: 'b' }), run(reviewerA, { id: r.id, action: 'verify', note: 'v' })])
       const ok = settled.filter((x) => x.status === 'fulfilled').length
-      for (const x of settled) if (x.status === 'rejected') expect(String((x.reason as Error).message)).toMatch(/changed while|retry/i)
+      for (const x of settled) if (x.status === 'rejected') { expect(String((x.reason as Error).message)).toMatch(/changed while|retry/i); expect((x.reason as { status?: number }).status).toBe(409) }
       const log = await logOf(r.id)
       expect(log).toHaveLength(ok)
       expect(ok).toBeGreaterThanOrEqual(1)
@@ -215,7 +215,7 @@ describe('two reviewers at once', () => {
 describe('what the host\'s rules may answer', () => {
   it('only true or a real query lets a reviewer through, for verify and for adjust', async () => {
     const r = await released()
-    for (const loose of [0, '', {}, [], 1, 'yes', undefined, null, false, NaN]) {
+    for (const loose of [0, '', {}, [], 1, 'yes', undefined, null, false, NaN, { and: [] }, { or: [] }, { and: [{}] }]) {
       ruleAnswer = () => loose
       await expect(run(reviewerA, { id: r.id, action: 'verify', note: 'x' })).rejects.toThrow()
       await expect(run(reviewerA, { id: r.id, action: 'adjust', summary: 'Changed', note: 'x' })).rejects.toThrow()
@@ -234,6 +234,29 @@ describe('what the host\'s rules may answer', () => {
     for (const bad of [undefined, 'no', false, {}]) {
       await expect(buildConfig({ secret: 's', telemetry: false, typescript: { autoGenerate: false }, db: mongooseAdapter({ url: mongo.getUri('adjust-bad') }), collections: [{ slug: 'users', auth: true, fields: [] }], plugins: [onePhylogeny({ adjust: { ownsSubject: bad as never } })] })).rejects.toThrow(/ownsSubject/)
     }
+  })
+})
+
+describe('later problems', () => {
+  it('a host hook\'s error text never reaches the endpoint caller, and is not a 400', async () => {
+    const r = await released()
+    const e = (payload.config.endpoints as { path: string; handler: (r: unknown) => Promise<Response> }[]).find((x) => x.path === '/onephylogeny/adjust')!
+    hostHookThrows = true
+    try {
+      const res = await e.handler({ ...(await createLocalReq({ user: reviewerA as never }, payload)), json: async () => ({ id: r.id, action: 'adjust', summary: 'Y', note: 'n' }) })
+      expect(res.status).toBe(500)
+      expect(JSON.stringify(await res.json())).not.toMatch(/host hook failed/)
+    } finally { hostHookThrows = false }
+    expect((await doc(r.id)).summary).toBe('Consistent with A')
+  })
+  it('keeps working after a log entry was deleted by trusted server code', async () => {
+    const r = await released()
+    await run(reviewerA, { id: r.id, action: 'verify', note: 'one' })
+    await run(reviewerA, { id: r.id, action: 'verify', note: 'two' })
+    const [first] = await logOf(r.id)
+    await payload.delete({ collection: 'assignment-reviews' as never, id: first.id })
+    await run(reviewerA, { id: r.id, action: 'verify', note: 'three' })
+    expect((await logOf(r.id)).map((x) => x.note)).toEqual(['two', 'three'])
   })
 })
 
