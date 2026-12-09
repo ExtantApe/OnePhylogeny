@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_RULES, fullValidation, parseCuration, type ValidationInput } from '@extantape/onephylogeny-core'
-import { EngineError } from '@extantape/onephylogeny-engine'
+import { EngineError, readCurationHistory } from '@extantape/onephylogeny-engine'
 import { App } from '../src/App'
 import type { Platform } from '../src/platform'
 import { createPreviewPlatform } from '../src/platform-preview'
@@ -56,6 +56,7 @@ const fetchRecords = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Fetch records' }))
   await screen.findByRole('button', { name: 'Fetch again' }, { timeout: 20_000 })
 }
+const savedDecision = async (record: string) => parseCuration(await platform.store.read(`profiles/${ID}/curation.json`)).records[record]
 
 describe('the Mac app, clicked through', () => {
   // Every action goes through one guard. When that guard was wrong, each of these clicks did nothing and no other test noticed.
@@ -120,6 +121,54 @@ describe('the Mac app, clicked through', () => {
     expect(saved.records['S0.1']?.provenanceClass).toBe('seized')
     const row = screen.getByRole('rowheader', { name: 'A study of the south' }).closest('tr')!
     expect(within(row).getByText('9 Seized')).toBeTruthy()
+  })
+
+  it('saves and records history when a record changes group and then has no group', async () => {
+    await openProfile()
+    await fetchRecords()
+    const group = screen.getByRole('combobox', { name: 'Group of N0.1' })
+    const assigned = [{ record: 'N0.1', field: 'group', from: 'north', to: 'south' }]
+    const cleared = [{ record: 'N0.1', field: 'group', from: 'south' }]
+
+    const south = within(group).getByRole('option', { name: 'South' }) as HTMLOptionElement
+    fireEvent.change(group, { target: { value: south.value } })
+    await waitFor(async () => expect((await savedDecision('N0.1'))?.group).toBe('south'))
+    expect((await readCurationHistory(platform.store, ID)).entries.map((entry) => entry.changes)).toEqual([assigned])
+
+    const none = within(group).getByRole('option', { name: 'None' }) as HTMLOptionElement
+    fireEvent.change(group, { target: { value: none.value } })
+    await waitFor(async () => expect(await savedDecision('N0.1')).toEqual({ site: 'n0', provenanceClass: 'wild-documented' }))
+    const { entries, damagedLines } = await readCurationHistory(platform.store, ID)
+    expect(entries.map((entry) => entry.changes)).toEqual([assigned, cleared])
+    expect(damagedLines).toEqual([])
+  })
+
+  it('saves and records history when a record is left out with a reason and included again', async () => {
+    await openProfile()
+    await fetchRecords()
+    const row = within(screen.getByRole('rowheader', { name: 'N0.1' }).closest('tr')!)
+    const reason = 'Chimera noted in the paper'
+    const original = { group: 'north', site: 'n0', provenanceClass: 'wild-documented' }
+    const leftOut = [
+      { record: 'N0.1', field: 'exclude', to: true },
+      { record: 'N0.1', field: 'note', to: reason },
+    ]
+    const included = [
+      { record: 'N0.1', field: 'exclude', from: true },
+      { record: 'N0.1', field: 'note', from: reason },
+    ]
+
+    fireEvent.click(row.getByRole('button', { name: 'Leave out' }))
+    fireEvent.change(row.getByRole('textbox', { name: 'Reason for leaving out N0.1' }), { target: { value: reason } })
+    fireEvent.click(row.getByRole('button', { name: 'Leave out' }))
+    await waitFor(async () => expect(await savedDecision('N0.1')).toEqual({ ...original, exclude: true, note: reason }))
+    expect((await readCurationHistory(platform.store, ID)).entries.map((entry) => entry.changes)).toEqual([leftOut])
+
+    fireEvent.click(row.getByRole('button', { name: 'Include' }))
+    await waitFor(async () => expect(await savedDecision('N0.1')).toEqual(original))
+    const { entries, damagedLines } = await readCurationHistory(platform.store, ID)
+    expect(entries.map((entry) => entry.changes)).toEqual([leftOut, included])
+    expect(damagedLines).toEqual([])
   })
 
   it('keeps a build and its clock going across tabs, then shows the result', async () => {
