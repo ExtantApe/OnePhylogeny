@@ -719,6 +719,29 @@ describe('curation history (roadmap stage 3)', () => {
     expect((await readCurationHistory(store, 'demo', 'B1.1')).entries).toEqual([{ at, reason: 'Paper says otherwise', changes: [{ record: 'B1.1', field: 'exclude', to: true }] }])
   })
 
+  it('keeps the history right when two saves start before the first finishes', async () => {
+    const store = memory()
+    const slow = { ...store, read: async (p: string) => { await new Promise((r) => setTimeout(r, 5)); return store.read(p) }, write: async (p: string, t: string) => { await new Promise((r) => setTimeout(r, 5)); await store.write(p, t) } }
+    const a: Curation = { schemaVersion: 1, records: { 'A1.1': { group: 'a' } } }
+    const b: Curation = { schemaVersion: 1, records: { 'A1.1': { group: 'b' } } }
+    const [first, second] = await Promise.all([saveCuration(slow, 'demo', a, { at }), saveCuration(slow, 'demo', b, { at })])
+    expect(first!.changes).toEqual([{ record: 'A1.1', field: 'group', to: 'a' }])
+    expect(second!.changes).toEqual([{ record: 'A1.1', field: 'group', from: 'a', to: 'b' }])
+    expect((await readCurationHistory(store, 'demo')).entries.map((e) => e.changes)).toEqual([first!.changes, second!.changes])
+    expect(JSON.parse(store.files.get(profilePaths('demo').curation)!)).toEqual(b)
+  })
+
+  it('lets a later save run after an earlier one failed', async () => {
+    const store = memory()
+    let fail = true
+    const flaky = { ...store, write: async (p: string, t: string) => { if (fail && p === profilePaths('demo').curation) { fail = false; throw new Error('disk full') } await store.write(p, t) } }
+    const a: Curation = { schemaVersion: 1, records: { 'A1.1': { group: 'a' } } }
+    const [failed, ok] = await Promise.allSettled([saveCuration(flaky, 'demo', a, { at }), saveCuration(flaky, 'demo', a, { at })])
+    expect(failed.status).toBe('rejected')
+    expect(ok.status).toBe('fulfilled')
+    expect(JSON.parse(store.files.get(profilePaths('demo').curation)!)).toEqual(a)
+  })
+
   it('appends rather than rewrites when the store can, and reports a damaged line', async () => {
     const store = memory()
     const appended: string[] = []

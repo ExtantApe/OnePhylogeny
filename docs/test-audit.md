@@ -2,6 +2,15 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-08: overlapping curation saves
+
+Covers `saveCuration` when two decisions are saved before the first finishes. Engine tests went from 80 to 82.
+
+- **Promises:** every saved change appears in the curation history with the value it really changed from, and a save never blocks the next one after a failure.
+- **Covered** (`packages/engine/test/engine.test.ts`, 'curation history'): two overlapping saves on one profile give two entries in order, the second with the right `from` and `to`, and the file ends as the second curation; a save after a failed one still runs. The first test failed before the fix (the second entry had no `from`).
+- **Gaps left:** two quick decisions through the Mac app. The group controls there go through drag and drop and a bulk control that disables itself while saving, so a small test did not fit the existing app tests. Other store implementations were not run.
+- **Left out as overkill:** separate tests for different profiles or stores running independently; the queue is one map lookup.
+
 ## 2026-12-05: analysis result kinds and method checks
 
 Covers the kind, marker class and method fields on results (alpha.13) and the follow-up that checks the method and its version. Payload tests went from 84 passing to 86, with 6 skipped unless a Postgres is asked for.
