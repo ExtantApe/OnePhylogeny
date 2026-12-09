@@ -2,6 +2,14 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-08: the Mac app's record decisions
+
+Closes the gap left for the `decide` to `saveCuration` wiring. Desktop tests went from 73 to 75, both in `app.test.tsx`.
+
+- **Promises:** a decision made on the Records tab is saved and written to the curation history.
+- **Covered:** choosing a group and then none; leaving a record out with a reason and including it again.
+- **Gaps left:** two quick decisions close together aren't tested.
+
 ## 2026-12-05: analysis result kinds and method checks
 
 Covers the kind, marker class and method fields on results (alpha.13) and the follow-up that checks the method and its version. Payload tests went from 84 passing to 86, with 6 skipped unless a Postgres is asked for.
