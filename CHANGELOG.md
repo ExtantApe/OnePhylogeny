@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+Mac app fix, no package change. Host action: none.
+
+- **Two quick record decisions in the Mac app both stick (K1172).** Each change used to be built from the curation shown on screen, so two changes made before the screen updated (two fast clicks, or a second change while the first was saving) started from the same old copy and the second erased the first. Each change now builds on the latest curation, and the saves still run in order. Tested: three new tests (two groups in one batch, a group and a note on one record, a slow first save); all three failed before the change. The desktop suite (78 tests), the typecheck and the leak check pass.
 ## 0.1.0-alpha.14 (2026-12-09)
 
 Not a security release. Host action: none. This follows the review of the analysis result kinds (alpha.13).

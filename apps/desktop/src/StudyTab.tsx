@@ -117,9 +117,9 @@ function PublishedPaper({ paper, lookup, onUse, busy }: { paper: StudyPaper; loo
   </section>
 }
 
-export function StudyTab({ profile, platform, session, setSession, attempt, context, curation, decide, edit, save, busy }: {
+export function StudyTab({ profile, platform, session, setSession, attempt, context, decide, edit, save, busy }: {
   profile: Profile; platform: Platform; session: StudySession; setSession: (f: (s: StudySession) => StudySession) => void
-  attempt: (l: string, w: () => Promise<void>) => Promise<void>; context: () => EngineContext; curation: Curation; decide: (c: Curation) => Promise<void>
+  attempt: (l: string, w: () => Promise<void>) => Promise<void>; context: () => EngineContext; decide: (next: Curation | ((current: Curation) => Curation)) => Promise<void>
   edit: (p: Profile) => void; save: (p?: Profile) => Promise<void>; busy: boolean
 }) {
   const { study, results, columns } = session
@@ -297,10 +297,12 @@ export function StudyTab({ profile, platform, session, setSession, attempt, cont
     const nextProfile: Profile = { ...profile, selection: { ...profile.selection, include: use.include, fromStudy: use.link, outgroups: [...kept, ...use.outgroups] } }
     edit(nextProfile)
     await save(nextProfile)
-    const recs = { ...curation.records }
-    // Keeps any study label a person already set, since those were corrected by hand.
-    for (const [a, label] of Object.entries(use.studyOf)) if (!recs[a]?.study) recs[a] = { ...recs[a], study: label }
-    await decide({ ...curation, records: recs })
+    await decide((current) => {
+      const records = { ...current.records }
+      // Keeps any study label a person already set, since those were corrected by hand.
+      for (const [a, label] of Object.entries(use.studyOf)) if (!records[a]?.study) records[a] = { ...records[a], study: label }
+      return { ...current, records }
+    })
     setSession((x) => ({ ...x, study: next, saved: true }))
     setMessage('Set. Open Records and fetch, then build a panel with a new version number. Records still pass every check. Omissions from here on are labeled post hoc.')
   })
