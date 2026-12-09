@@ -1,6 +1,7 @@
 import { validateResult, type Result } from '@extantape/onephylogeny-core'
 import { relationship as validateRelationship } from 'payload/shared'
 import { either } from './access.js'
+import { ADJUST_CONTEXT, ADJUST_CUSTOM_KEY, adjustEndpoint, adjustSettings, reviewLogCollection, type AdjustOptions } from './adjust.js'
 import { withSourceKeyErrors } from './external.js'
 import { recordCollections, type RecordsOptions } from './records.js'
 import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionAfterChangeHook, type CollectionConfig, type Config, type Endpoint, type Field, type Plugin, type Where } from 'payload'
@@ -33,9 +34,16 @@ export type OnePhylogenyPluginOptions = {
    * when it is made and can't change, so a reviewer can't move it to a site whose people would then see it. Default `tenant`.
    */
   tenantField?: string
+  /**
+   * Lets a permitted reviewer verify or adjust a released result, with a log entry. Off unless given. The host says who owns
+   * an animal, and nobody reviews their own animal's result. A keeper notice is the host's own afterChange hook.
+   */
+  adjust?: AdjustOptions
 }
 
+
 export { either, anyOf } from './access.js'
+export { adjustResult, type AdjustInput, type AdjustOptions } from './adjust.js'
 export { registerSequence, registerTrace, assignWaiting, readSingleSequence, readTrace, summarize, type RecordsOptions, type RegisterSequenceInput, type RegisterTraceInput, type TraceSummary, type Evaluate } from './records.js'
 export { importGenBank, genBankToExternalSample, datePrecision, type GenBankImportOptions, type GenBankImportReport } from './import.js'
 export { licenseTerms, looksLikeCoordinates, sourceKeyOf, DATA_LICENSES, SOURCE_TYPES, READ_TIERS, type DataLicense, type ExternalOptions, type EcoregionOptions, type EcoregionPin } from './external.js'
@@ -140,7 +148,9 @@ const assignmentBeforeChange = (panels: string, againstShown: boolean, tenantFie
   }
   const from = String(originalDoc.reviewStatus)
   const to = String(data.reviewStatus ?? from)
+  const adjusting = req.context?.[ADJUST_CONTEXT] === String(originalDoc.id)
   for (const f of ['result', 'panel', 'sequence', 'subject', 'summary', 'importRun', 'kind', 'markerClass', 'method', 'methodVersion']) {
+    if (f === 'summary' && adjusting) continue
     if (f in data && (f === 'result' || f === 'summary' || f === 'kind' || f === 'markerClass' || f === 'method' || f === 'methodVersion' ? !same(data[f], originalDoc[f]) : idOf(data[f]) !== idOf(originalDoc[f]))) fail("A result can't be edited. Make a new one instead.")
   }
   if (tenantField in data && idOf(data[tenantField]) !== idOf(originalDoc[tenantField])) fail('A result stays on the site it was made for.')
@@ -187,6 +197,7 @@ export const onePhylogeny = (options: OnePhylogenyPluginOptions = {}): Plugin =>
   const review: Access = options.reviewAccess ?? manage
   const readReleased: Access = options.readReleasedAccess ?? (({ req }) => Boolean(req.user))
   const againstShown = options.resultsAgainst === 'activeOrShown'
+  const adjust = options.adjust ? adjustSettings(assignments, options.adjust, review) : undefined
 
   const panelCollection: CollectionConfig = {
     slug: panels,
@@ -269,8 +280,8 @@ export const onePhylogeny = (options: OnePhylogenyPluginOptions = {}): Plugin =>
   return {
     ...config,
     ...(records ? { db: withSourceKeyErrors(config.db, records.config.samples) } : {}),
-    collections: [...(config.collections ?? []), ...(records?.collections ?? []), panelCollection, assignmentCollection],
-    endpoints: [...(config.endpoints ?? []), released],
-    ...(records ? { custom: { ...config.custom, [records.customKey]: records.config } } : {}),
+    collections: [...(config.collections ?? []), ...(records?.collections ?? []), panelCollection, assignmentCollection, ...(adjust ? [reviewLogCollection(adjust.slug, assignments, group, manage, review)] : [])],
+    endpoints: [...(config.endpoints ?? []), released, ...(adjust ? [adjustEndpoint()] : [])],
+    ...(records || adjust ? { custom: { ...config.custom, ...(records ? { [records.customKey]: records.config } : {}), ...(adjust ? { [ADJUST_CUSTOM_KEY]: adjust } : {}) } } : {}),
   }
 }
