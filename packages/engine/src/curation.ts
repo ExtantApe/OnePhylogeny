@@ -27,8 +27,21 @@ export function curationDiff(before: Curation, after: Curation): CurationChange[
   return out
 }
 
-/** Saves a curation and appends what changed to its history. Saving without a change writes nothing. */
-export async function saveCuration(store: Store, profileId: string, next: Curation, meta: { at?: string; by?: string; reason?: string } = {}): Promise<CurationHistoryEntry | null> {
+// Saves for one store and profile run one after another, so each reads the curation the last one wrote.
+const saveTails = new WeakMap<object, Map<string, Promise<unknown>>>()
+
+/** Saves a curation and appends what changed to its history. Saving without a change writes nothing. Overlapping calls for the same store and profile run in the order they were made; a failed save doesn't block the next. */
+export function saveCuration(store: Store, profileId: string, next: Curation, meta: { at?: string; by?: string; reason?: string } = {}): Promise<CurationHistoryEntry | null> {
+  let tails = saveTails.get(store)
+  if (!tails) saveTails.set(store, (tails = new Map()))
+  const run = (tails.get(profileId) ?? Promise.resolve()).then(() => saveCurationNow(store, profileId, next, meta))
+  const tail = run.then(() => {}, () => {})
+  tails.set(profileId, tail)
+  void tail.then(() => { if (tails.get(profileId) === tail) tails.delete(profileId) })
+  return run
+}
+
+async function saveCurationNow(store: Store, profileId: string, next: Curation, meta: { at?: string; by?: string; reason?: string }): Promise<CurationHistoryEntry | null> {
   const P = profilePaths(profileId)
   const before = (await store.exists(P.curation)) ? parseCuration(await store.read(P.curation)) : { schemaVersion: 1 as const, records: {} }
   const changes = curationDiff(before, next)
