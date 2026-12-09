@@ -70,6 +70,11 @@ export function App({ platform }: { platform: Platform }) {
   const [profiles, setProfiles] = useState<string[]>([])
   const [profile, setProfile] = useState<Profile | null>(null)
   const [curation, setCuration] = useState<Curation>(emptyCuration)
+  const latestCuration = useRef(curation)
+  const replaceCuration = (next: Curation) => {
+    latestCuration.current = next
+    setCuration(next)
+  }
   const [tab, setTab] = useState<Tab>('setup')
   const [events, setEvents] = useState<RunEvent[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -165,7 +170,7 @@ export function App({ platform }: { platform: Platform }) {
     const paths = profilePaths(id)
     const p = parseProfile(await platform.store.read(paths.profile))
     setProfile(p)
-    setCuration((await platform.store.exists(paths.curation)) ? parseCuration(await platform.store.read(paths.curation)) : emptyCuration)
+    replaceCuration((await platform.store.exists(paths.curation)) ? parseCuration(await platform.store.read(paths.curation)) : emptyCuration)
     setSaved(true)
     setTab('setup')
     setStudySession(emptyStudySession)
@@ -182,13 +187,17 @@ export function App({ platform }: { platform: Platform }) {
     const p = newProfile(title, id)
     await platform.store.write(profilePaths(id).profile, `${JSON.stringify(p, null, 2)}\n`)
     await refresh()
-    setProfile(p); setCuration(emptyCuration); setSaved(true); setTab('setup'); setStudySession(emptyStudySession)
+    setProfile(p); replaceCuration(emptyCuration); setSaved(true); setTab('setup'); setStudySession(emptyStudySession)
     await loadRun(p)
   })
   const edit = (p: Profile) => { setProfile(p); setSaved(false) }
   const save = async (p = profile) => { if (p) { await platform.store.write(profilePaths(p.id).profile, `${JSON.stringify(p, null, 2)}\n`); setSaved(true) } }
-  // Every decision goes through saveCuration, so the curation history records it (roadmap stage 3).
-  const decide = async (next: Curation) => { setCuration(next); if (P && profile) await saveCuration(platform.store, profile.id, next) }
+  const decide = async (next: Curation | ((current: Curation) => Curation)) => {
+    const updated = typeof next === 'function' ? next(latestCuration.current) : next
+    replaceCuration(updated)
+    // saveCuration queues writes and history entries in order for this store and profile.
+    if (P && profile) await saveCuration(platform.store, profile.id, updated)
+  }
 
   const header = (
     <aside className="side">
@@ -228,7 +237,7 @@ export function App({ platform }: { platform: Platform }) {
         {error && <div role="alert" className="error"><p>{error}</p>{action && <p className="next">What to do: {action}</p>}</div>}
         <TabBoundary key={`${profile.id}:${tab}`}>
         {tab === 'setup' && <Setup profile={profile} edit={edit} save={save} saved={saved} platform={platform} attempt={attempt} client={() => new NcbiClient(engine().ncbi)} />}
-        {tab === 'study' && <StudyTab profile={profile} platform={platform} session={studySession} setSession={setStudySession} attempt={attempt} context={engine} curation={curation} decide={decide} edit={edit} save={save} busy={Boolean(busy)} />}
+        {tab === 'study' && <StudyTab profile={profile} platform={platform} session={studySession} setSession={setStudySession} attempt={attempt} context={engine} decide={decide} edit={edit} save={save} busy={Boolean(busy)} />}
         {tab === 'records' && <Records profile={profile} curation={curation} decide={decide} records={records} outcomes={outcomes} runId={runId} platform={platform} busy={Boolean(busy)} onFetch={() => attempt('Fetching records', async () => {
           await save()
           setEvents([])
@@ -319,7 +328,7 @@ function Setup({ profile, edit, save, saved, platform, attempt, client }: { prof
   )
 }
 
-function Records({ profile, curation, decide, records, outcomes, runId, platform, busy, onFetch }: { profile: Profile; curation: Curation; decide: (c: Curation) => Promise<void>; records: SequenceRecord[]; outcomes: RecordOutcome[]; runId: string | null; platform: Platform; busy: boolean; onFetch: () => void }) {
+function Records({ profile, curation, decide, records, outcomes, runId, platform, busy, onFetch }: { profile: Profile; curation: Curation; decide: (next: Curation | ((current: Curation) => Curation)) => Promise<void>; records: SequenceRecord[]; outcomes: RecordOutcome[]; runId: string | null; platform: Platform; busy: boolean; onFetch: () => void }) {
   const [filter, setFilter] = useState<'all' | 'passed' | 'excluded' | 'undecided'>('all')
   const [study, setStudy] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<{ id: string; reason: string } | null>(null)
@@ -332,11 +341,11 @@ function Records({ profile, curation, decide, records, outcomes, runId, platform
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length)
   }, [records])
   const provOf = (r: SequenceRecord) => curation.records[r.version]?.provenanceClass ?? r.provenanceClass
-  const set = (ids: string[], change: Partial<Curation['records'][string]>) => {
-    const next = { ...curation.records }
-    for (const id of ids) next[id] = { ...next[id], ...change }
-    return decide({ ...curation, records: next })
-  }
+  const set = (ids: string[], change: Partial<Curation['records'][string]>) => decide((current) => {
+    const records = { ...current.records }
+    for (const id of ids) records[id] = { ...records[id], ...change }
+    return { ...current, records }
+  })
   const [bulk, setBulk] = useState<{ study: string; text: string; saving: boolean } | null>(null)
   const setStudyProvenance = async (title: string, rs: SequenceRecord[], value: ProvenanceClass) => {
     const label = PROVENANCE.find((p) => p.value === value)?.label ?? value
@@ -393,12 +402,21 @@ function Records({ profile, curation, decide, records, outcomes, runId, platform
               <th scope="row">{r.version}</th><td>{r.organism}</td><td>{r.geoLocName ?? '–'}</td>
               <td>{o?.status === 'excluded' ? <span title={o.diagnostics.map((x) => x.message).join('\n')}>Excluded: {o.diagnostics.find((x) => x.severity === 'error')?.code}</span> : o?.diagnostics.length ? <span title={o.diagnostics.map((x) => x.message).join('\n')}>Passed, {o.diagnostics.length} note</span> : 'Passed'}</td>
               <td><select aria-label={`Provenance of ${r.version}`} value={prov} onChange={(e) => set([r.version], { provenanceClass: e.target.value as ProvenanceClass })}>{PROVENANCE.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select>{prov === 'origin-reported' && <input aria-label={`Source of the origin of ${r.version}`} defaultValue={d.originSource ?? ''} onBlur={(e) => e.target.value !== (d.originSource ?? '') && set([r.version], { originSource: e.target.value })} placeholder="Source of this origin" />}</td>
-              <td><select aria-label={`Group of ${r.version}`} disabled={o?.status === 'excluded'} value={d.group ?? ''} onChange={(e) => { const { group: _g, ...rest } = d; void decide({ ...curation, records: { ...curation.records, [r.version]: e.target.value ? { ...rest, group: e.target.value } : rest } }) }}><option value="">None</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select></td>
+              <td><select aria-label={`Group of ${r.version}`} disabled={o?.status === 'excluded'} value={d.group ?? ''} onChange={(e) => {
+                const group = e.currentTarget.value
+                void decide((current) => {
+                  const { group: _g, ...rest } = current.records[r.version] ?? {}
+                  return { ...current, records: { ...current.records, [r.version]: group ? { ...rest, group } : rest } }
+                })
+              }}><option value="">None</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select></td>
               <td><input aria-label={`Site of ${r.version}`} defaultValue={d.site ?? ''} onBlur={(e) => e.target.value !== (d.site ?? '') && set([r.version], { site: e.target.value })} placeholder="Site" /></td>
               <td className="use">
                 <div className="muted">{LOCATION_EVIDENCE.includes(prov) ? 'Lineage and location' : 'Lineage only'}</div>
                 {d.exclude
-                  ? <><div className="muted" title={d.note}>Left out: {d.note}</div><button onClick={() => { const { exclude: _e, note: _n, ...rest } = d; void decide({ ...curation, records: { ...curation.records, [r.version]: rest } }) }}>Include</button></>
+                  ? <><div className="muted" title={d.note}>Left out: {d.note}</div><button onClick={() => void decide((current) => {
+                    const { exclude: _e, note: _n, ...rest } = current.records[r.version] ?? {}
+                    return { ...current, records: { ...current.records, [r.version]: rest } }
+                  })}>Include</button></>
                   : leaving?.id === r.version
                     ? <form className="leave" onSubmit={(e) => { e.preventDefault(); if (leaving.reason.trim()) { void set([r.version], { exclude: true, note: leaving.reason.trim() }); setLeaving(null) } }}><input autoFocus aria-label={`Reason for leaving out ${r.version}`} placeholder="Reason" value={leaving.reason} onChange={(e) => setLeaving({ id: r.version, reason: e.target.value })} /><button type="submit" disabled={!leaving.reason.trim()}>Leave out</button><button type="button" onClick={() => setLeaving(null)}>Cancel</button></form>
                     : <button disabled={o?.status === 'excluded'} onClick={() => setLeaving({ id: r.version, reason: '' })}>Leave out</button>}
