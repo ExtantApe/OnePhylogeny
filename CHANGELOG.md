@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.14 (2026-12-09)
+
 Not a security release. Host action: none. This follows the review of the analysis result kinds (alpha.13).
 
 - **A reviewer can verify or adjust a released result (K892):** a new `adjust` option, off unless given. `adjustResult` and a POST `/onephylogeny/adjust` endpoint let a reviewer confirm a released result or replace its summary, with a required note, and add one entry (who, when, action, note, summary before and after) to a new append-only `assignment-reviews` collection in the same transaction. The computed result is never touched. The reviewer must pass `reviewAccess` and may not own the result's subject: the host supplies `ownsSubject`, and anything but a plain `false` refuses. Entries take numbered slots under a unique index, so two reviewers at once can't lose a change, and the call refuses on a database with no transactions. Tested: 24 new tests against a real Payload and Mongo, with mutation checks; the race on Postgres is checked in review, not in CI. Not tested: a real site's keeper notice (it is the host's own hook). Host action: none unless you turn it on.
