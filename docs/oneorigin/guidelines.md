@@ -230,7 +230,7 @@ From a review of the first three repos on 2026-11-04, updated on 2026-11-07 afte
 | Area | OnePedigree | OneTaxonomy | OnePhylogeny |
 | --- | --- | --- | --- |
 | Mac app | Yes | Yes | Yes |
-| Published DMG | Yes, `desktop-v0.3.0` | Yes, `desktop-v0.1.0` | Yes, `desktop-v0.2.0` |
+| Published DMG | Yes, `desktop-v0.3.0` | Yes, `desktop-v0.1.0` | Yes, `desktop-v0.3.0` |
 | Signed auto-updates | Yes | **Not yet.** Key made, secret not added; people download the new DMG | **Not yet.** Key made, secret not added; people download the new DMG |
 | Settings: appearance, updates | Yes | Appearance only, until signed updates | Appearance only, until signed updates |
 | Notarization | **No** | **No** | **No** |

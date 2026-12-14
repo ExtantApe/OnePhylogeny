@@ -4,7 +4,7 @@
 
 A source-available, species-agnostic framework for acquiring sequence evidence, building reference panels and testing samples against them, with provenance and honest uncertainty. For developers, labs, researchers and keepers.
 
-> **Status: early alpha.** The packages are on npm as `0.1.0-alpha` versions, and the Mac app is on GitHub Releases. About 700 automated tests pass: 364 in core, 80 each in the engine and the Payload plugin, and the rest across the command line, NCBI acquisition, React views, bridges and the Mac app's interface. The Payload plugin's Postgres tests run only when a database is given, so CI skips them. Results haven't been forensically validated, the rule values aren't calibrated on real data, and the Mac app isn't notarized. See [limitations](docs/architecture/limitations.md) and [the roadmap](docs/architecture/roadmap.md).
+> **Status: early alpha.** The packages are on npm as `0.1.0-alpha.14` versions, and the Mac app is on GitHub Releases. About 700 automated tests pass: 364 in core, 80 each in the engine and the Payload plugin, and the rest across the command line, NCBI acquisition, React views, bridges and the Mac app's interface. The Payload plugin's Postgres tests run only when a database is given, so CI skips them. Results haven't been forensically validated, the rule values aren't calibrated on real data, and the Mac app isn't notarized. See [limitations](docs/architecture/limitations.md) and [the roadmap](docs/architecture/roadmap.md).
 
 OnePhylogeny is part of the [OneOrigin suite](docs/oneorigin/README.md): five independent tools, with no subscriptions, that work alone or together.
 
@@ -30,17 +30,17 @@ The full rules are in [scientific invariants](docs/architecture/scientific-invar
 
 | Package | What it does |
 | --- | --- |
-| [`onephylogeny-core`](packages/core) | Records, GenBank and FASTA parsing, pure TypeScript reference anchoring, gates, haplotypes, panels, sample evaluation, hold-out validation. No dependencies |
-| [`onephylogeny-acquire`](packages/acquire) | NCBI searches and downloads with safe retries; outgroup suggestions outward through the taxonomy; SRA, BioSample and NCBI Datasets listings, and GBIF, iDigBio and BOLD counts, never coordinates |
-| [`onephylogeny-engine`](packages/engine) | Runs from profiles: fetch, anchor, gate, build panels, test samples, build trees, with immutable records and logs |
-| [`onephylogeny-cli`](packages/cli) | The `onephylogeny` command |
-| [`onephylogeny-react`](packages/react) | Sample results and reasons, coverage, validation, logs, trees and a compact lineage card |
-| [`onephylogeny-onetaxonomy`](packages/onetaxonomy) | Optional: exports trees as OneTaxonomy phylogenies |
-| [`onephylogeny-onepedigree`](packages/onepedigree) | Optional: checks results against OnePedigree maternal lines |
-| [`payload-plugin-onephylogeny`](packages/payload) | Payload: immutable panels and reviewed, released results |
+| [`@extantape/onephylogeny-core`](packages/core) | Records, GenBank and FASTA parsing, pure TypeScript reference anchoring, gates, haplotypes, panels, sample evaluation, hold-out validation. No dependencies |
+| [`@extantape/onephylogeny-acquire`](packages/acquire) | NCBI searches and downloads with safe retries; outgroup suggestions outward through the taxonomy; SRA, BioSample and NCBI Datasets listings, and GBIF, iDigBio and BOLD counts, never coordinates |
+| [`@extantape/onephylogeny-engine`](packages/engine) | Runs from profiles: fetch, anchor, gate, build panels, test samples, build trees, with immutable records and logs |
+| [`@extantape/onephylogeny-cli`](packages/cli) | The `onephylogeny` command |
+| [`@extantape/onephylogeny-react`](packages/react) | Sample results and reasons, coverage, validation, logs, trees and a compact lineage card |
+| [`@extantape/onephylogeny-onetaxonomy`](packages/onetaxonomy) | Optional: exports trees as OneTaxonomy phylogenies |
+| [`@extantape/onephylogeny-onepedigree`](packages/onepedigree) | Optional: checks results against OnePedigree maternal lines |
+| [`@extantape/payload-plugin-onephylogeny`](packages/payload) | Payload: immutable panels and reviewed, released results |
 | [`apps/desktop`](apps/desktop) | OnePhylogeny for Mac (Tauri 2) |
 
-All published under `@extantape/`.
+The Mac app is built from `apps/desktop` and isn't on npm.
 
 ## How it runs
 
@@ -54,7 +54,7 @@ onephylogeny trace     --workspace DIR --profile ID --type T --key K   # everyth
 onephylogeny sources   --taxon NAME_OR_TAXID   # what SRA, NCBI Datasets, GBIF, iDigBio and BOLD list; counts only, never coordinates
 ```
 
-A profile is plain JSON and holds every choice: taxa, marker, reference, filters, outgroups, groups and rules. `onephylogeny help` lists all 23 commands, including curation sheets, hypothesis checks, panel comparison and verification, reports, Sanger reads and SNP comparisons.
+A profile is plain JSON and holds every choice: taxa, marker, reference, filters, outgroups, groups and rules. `onephylogeny help` lists all 22 commands, including curation sheets, hypothesis checks, panel comparison and verification, reports, Sanger reads and SNP comparisons.
 
 `sources` needs the network and no profile. It lists and counts, and downloads nothing: SRA runs, genome assemblies, and how many GBIF, iDigBio and BOLD records there are by country. These say what exists, not where any animal came from. A service that doesn't answer is named and the command exits 1, so a missing count never reads as zero. The Mac app shows the same under Public data in the Study tab, when you press its button.
 
@@ -94,3 +94,5 @@ If OnePhylogeny helps your research, cite it from `CITATION.cff`. GitHub's **Cit
 ## License
 
 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) for the software: free for noncommercial use, with attribution; commercial use needs a separate license from EXTANT APE. Data you import keeps its own license. This software is research tooling and is not forensically validated.
+
+This license makes OnePhylogeny source-available. It isn't an open source license. `NOTICE` has the third-party notices, including the MIT text for `packages/core/src/sha256.ts`, copied in from OneTaxonomy.
