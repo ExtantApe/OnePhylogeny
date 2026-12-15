@@ -1,0 +1,16 @@
+Region map outlines: license and credit
+
+ecoregions.json in this folder is made from RESOLVE Ecoregions 2017, licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Source: Dinerstein E. et al. (2017) An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm.
+BioScience 67(6): 534-545. doi:10.1093/biosci/bix014
+Data: https://storage.googleapis.com/teow2016/Ecoregions2017.zip
+
+Changes made: only the ECO_ID, ECO_NAME, BIOME_NAME and REALM fields are kept, the outlines are simplified to 3% of
+their vertices with mapshaper 0.7.101 (keeping every shape), coordinates are rounded to 0.01 degrees, and the result
+is written as GeoJSON. OnePhylogeny's scripts/ecoregions.mjs makes it.
+
+The data is provided as is, without warranties of any kind. This credit doesn't mean that RESOLVE or the authors
+endorse OnePhylogeny. OnePhylogeny itself is licensed under AGPL-3.0-only (see LICENSE.txt); that license doesn't cover
+this data.

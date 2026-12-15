@@ -115,4 +115,10 @@ describe('opening chromatograms', () => {
     vi.mocked(open).mockResolvedValueOnce(null)
     expect(await platform.openChromatograms!()).toBeNull()
   })
+
+  it('names files picked on Windows by their file name', async () => {
+    const platform = await createMacPlatform()
+    vi.mocked(open).mockResolvedValueOnce(['C:\\data\\run 1\\forward.ab1'] as never)
+    expect((await platform.openChromatograms!())?.map((f) => f.name)).toEqual(['forward.ab1'])
+  })
 })

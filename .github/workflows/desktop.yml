@@ -1,19 +1,30 @@
-# OnePhylogeny for Mac: on a desktop-v* tag, build a universal app and publish a GitHub release.
+# OnePhylogeny for Mac and Windows: on a desktop-v* tag, build a universal Mac app and an unsigned Windows installer
+# and publish them in one GitHub release.
 # To ship signed updates, add the TAURI_SIGNING_PRIVATE_KEY secret and set bundle.createUpdaterArtifacts in
 # tauri.conf.json. Apple notarization (APPLE_* secrets) can be added later; until then macOS asks people to
-# confirm the first launch (Open Anyway in Privacy & Security, or xattr on that one app). IQ-TREE is optional and not bundled.
+# confirm the first launch (Open Anyway in Privacy & Security, or xattr on that one app). The Windows installer
+# isn't code-signed either, so SmartScreen asks people to confirm it (More info, then Run anyway).
+# IQ-TREE is optional and not bundled.
+# A pull request that changes this workflow, the app's Tauri folder or the outlines script builds the Windows
+# installer once, to show it still builds. That run has no secrets and publishes nothing.
 name: Desktop app
 
 on:
   push:
     tags: ['desktop-v*']
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/desktop.yml
+      - apps/desktop/src-tauri/**
+      - scripts/ecoregions.mjs
 
 permissions:
   contents: write
 
 jobs:
   mac:
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
@@ -39,19 +50,115 @@ jobs:
         with:
           projectPath: apps/desktop
           tagName: ${{ github.ref_name }}
-          releaseName: 'OnePhylogeny for Mac ${{ github.ref_name }}'
-          releaseBody: |
-            Download the .dmg below and drag OnePhylogeny to Applications.
+          # Keep releaseName and releaseBody the same in the windows job: each job sets them on the release.
+          releaseName: 'OnePhylogeny for Mac and Windows ${{ github.ref_name }}'
+          releaseBody: &release-body |
+            **Mac:** download the .dmg below and drag OnePhylogeny to Applications.
 
             The app isn't notarized, so macOS blocks the first launch. Use either way past the warning:
 
             - **System Settings:** try to open the app once, then go to System Settings > Privacy & Security, scroll down, click **Open Anyway**, and click **Open** when the warning comes back. Apple says to do this only for an app you trust.
             - **Terminal:** `xattr -dr com.apple.quarantine "/Applications/OnePhylogeny.app"`
 
-            The app can't update itself yet. To update, download the newest .dmg from this repository's Releases page.
+            **Windows (64-bit):** download the `x64-setup.exe` below and run it. It installs for your account only and doesn't need administrator rights.
 
-            Early alpha: results are not forensically validated. A person hasn't yet worked through this build in the Mac app; only its automated tests have run. See CHANGELOG.md for what changed.
+            The installer isn't signed, so Windows SmartScreen may say it protected your PC. Click **More info**, then **Run anyway**. Do this only for an installer you downloaded from this page.
+
+            The app can't update itself yet. To update, download the newest .dmg or installer from this repository's Releases page.
+
+            Early alpha: results are not forensically validated. A person hasn't yet worked through this build in the Mac or Windows app; only its automated tests have run. See CHANGELOG.md for what changed. Licensed under AGPL-3.0-only; LICENSE and NOTICE are inside the app. The region map's outlines are RESOLVE Ecoregions 2017, CC BY 4.0 (Dinerstein et al. 2017, BioScience 67(6): 534-545).
           releaseDraft: false
           prerelease: false
           args: --target universal-apple-darwin
           includeUpdaterJson: true
+
+  # The region map's outlines for the Windows app. scripts/ecoregions.mjs calls curl, unzip and mapshaper as programs,
+  # which Windows runners can't start the same way, so they are built here on Linux. Same input, same output: the
+  # SHA-256 in this log matches the mac job's.
+  regions:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install -g mapshaper@0.7.101
+      - run: node scripts/ecoregions.mjs ecoregions.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecoregions
+          path: ecoregions.json
+          retention-days: 1
+          if-no-files-found: error
+
+  # The Windows installer (NSIS, x64, per-user), added to the release the mac job made. It waits for the mac job so the
+  # two never race to create the release; if the Mac build fails, rerun both. tauri.windows.conf.json switches the
+  # bundle to NSIS and puts LICENSE, NOTICE and the resources folder (the outlines and their license) inside the app.
+  windows:
+    if: github.event_name != 'pull_request'
+    needs: [mac, regions]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter '!onephylogeny-desktop' build
+      - uses: actions/download-artifact@v4
+        with:
+          name: ecoregions
+          path: apps/desktop/src-tauri/resources
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: 'OnePhylogeny for Mac and Windows ${{ github.ref_name }}'
+          releaseBody: *release-body
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+
+  # Pull requests only: build the Windows installer without uploading it anywhere.
+  windows-check:
+    if: github.event_name == 'pull_request'
+    needs: regions
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter '!onephylogeny-desktop' build
+      - uses: actions/download-artifact@v4
+        with:
+          name: ecoregions
+          path: apps/desktop/src-tauri/resources
+      - uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: apps/desktop
+      # The files the app must carry, as the build copied them beside the program.
+      - name: Check the bundled files
+        working-directory: apps/desktop/src-tauri/target/release
+        run: test -s "LICENSE.txt" && test -s "NOTICE.txt" && test -s "resources/ecoregions.json" && test -s "resources/RESOLVE-ECOREGIONS-LICENSE.txt" && ls -l LICENSE.txt NOTICE.txt resources/ecoregions.json resources/RESOLVE-ECOREGIONS-LICENSE.txt

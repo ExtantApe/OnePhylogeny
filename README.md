@@ -57,14 +57,20 @@ A profile is plain JSON and holds every choice: taxa, marker, reference, filters
 
 `sources` needs the network and no profile. It lists and counts, and downloads nothing: SRA runs, genome assemblies, and how many GBIF, iDigBio and BOLD records there are by country. These say what exists, not where any animal came from. A service that doesn't answer is named and the command exits 1, so a missing count never reads as zero. The Mac app shows the same under Public data in the Study tab, when you press its button.
 
-## Install the Mac app
+## Install the app
+
+### Mac
 
 Download the latest `.dmg` from this repository's [Releases](https://github.com/ExtantApe/OnePhylogeny/releases) page (tags `desktop-v*`) and drag OnePhylogeny to Applications. The app isn't notarized, so macOS blocks the first launch. Use either way past the warning:
 
 - **System Settings:** try to open the app once, then go to System Settings > Privacy & Security, scroll down, click **Open Anyway**, and click **Open** when the warning comes back. Apple says to do this only for an app you trust.
 - **Terminal:** `xattr -dr com.apple.quarantine "/Applications/OnePhylogeny.app"`
 
-It can't update itself yet: download the newest `.dmg` to update.
+### Windows
+
+Download the latest `x64-setup.exe` from the same [Releases](https://github.com/ExtantApe/OnePhylogeny/releases) page and run it. It installs for your account only and doesn't need administrator rights. The installer isn't signed yet, so Windows SmartScreen may say it protected your PC: click **More info**, then **Run anyway**. Do this only for an installer you downloaded from that page. Uninstall it from Settings > Apps. The Windows app doesn't look for IQ-TREE yet, so tree building needs the Mac app or the command line for now.
+
+It can't update itself yet: download the newest `.dmg` or installer to update.
 
 ## Develop
 
