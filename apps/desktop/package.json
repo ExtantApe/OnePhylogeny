@@ -4,7 +4,7 @@
   "version": "0.3.0",
   "type": "module",
   "description": "OnePhylogeny for Mac: fetch sequence records by species, curate them, build reference panels and test samples.",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
