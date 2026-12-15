@@ -12,5 +12,5 @@ their vertices with mapshaper 0.7.101 (keeping every shape), coordinates are rou
 is written as GeoJSON. OnePhylogeny's scripts/ecoregions.mjs makes it.
 
 The data is provided as is, without warranties of any kind. This credit doesn't mean that RESOLVE or the authors
-endorse OnePhylogeny. OnePhylogeny itself is source-available under the PolyForm Noncommercial License 1.0.0 (see
-LICENSE.txt); that license doesn't cover this data.
+endorse OnePhylogeny. OnePhylogeny itself is licensed under AGPL-3.0-only (see LICENSE.txt); that license doesn't cover
+this data.

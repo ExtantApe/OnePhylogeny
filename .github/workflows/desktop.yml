@@ -66,7 +66,7 @@ jobs:
 
             The app can't update itself yet. To update, download the newest .dmg or installer from this repository's Releases page.
 
-            Early alpha: results are not forensically validated. A person hasn't yet worked through this build in the Mac or Windows app; only its automated tests have run. See CHANGELOG.md for what changed. Source-available under the PolyForm Noncommercial License 1.0.0; LICENSE and NOTICE are inside the app. The region map's outlines are RESOLVE Ecoregions 2017, CC BY 4.0 (Dinerstein et al. 2017, BioScience 67(6): 534-545).
+            Early alpha: results are not forensically validated. A person hasn't yet worked through this build in the Mac or Windows app; only its automated tests have run. See CHANGELOG.md for what changed. Licensed under AGPL-3.0-only; LICENSE and NOTICE are inside the app. The region map's outlines are RESOLVE Ecoregions 2017, CC BY 4.0 (Dinerstein et al. 2017, BioScience 67(6): 534-545).
           releaseDraft: false
           prerelease: false
           args: --target universal-apple-darwin

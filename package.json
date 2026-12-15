@@ -12,7 +12,7 @@
     "wildlife-forensics",
     "provenance"
   ],
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@11.2.2",
   "engines": {
     "node": ">=22"
