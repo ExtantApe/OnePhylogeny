@@ -6,7 +6,7 @@ A source-available, species-agnostic framework for acquiring sequence evidence, 
 
 > **Status: early alpha.** The packages are on npm as `0.1.0-alpha` versions, and the Mac app is on GitHub Releases. About 700 automated tests pass: 364 in core, 80 each in the engine and the Payload plugin, and the rest across the command line, NCBI acquisition, React views, bridges and the Mac app's interface. The Payload plugin's Postgres tests run only when a database is given, so CI skips them. Results haven't been forensically validated, the rule values aren't calibrated on real data, and the Mac app isn't notarized. See [limitations](docs/architecture/limitations.md) and [the roadmap](docs/architecture/roadmap.md).
 
-OnePhylogeny is part of the [OneOrigin suite](docs/oneorigin/README.md): five independent tools, with no subscriptions, that work alone or together.
+OnePhylogeny is part of the [OneOrigin suite](docs/oneorigin/README.md): four independent tools, with no subscriptions, that work alone or together.
 
 | Tool | Question it answers |
 | --- | --- |
@@ -14,7 +14,6 @@ OnePhylogeny is part of the [OneOrigin suite](docs/oneorigin/README.md): five in
 | [OneLineage](https://github.com/ExtantApe/OneLineage) | Coming soon: the tree of life |
 | **OnePhylogeny** | Given DNA, what does the evidence support, and where does this sample fit? |
 | [OnePedigree](https://github.com/ExtantApe/OnePedigree) | How is this individual related to known relatives? |
-| [OneFamily](https://github.com/ExtantApe/OneFamily) | Given my DNA matches, how might we be related? |
 
 ## Principles
 

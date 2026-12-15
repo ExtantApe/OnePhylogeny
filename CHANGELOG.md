@@ -5,6 +5,8 @@
 Mac app fix, no package change. Host action: none.
 
 - **Two quick record decisions in the Mac app both stick (K1172).** Each change used to be built from the curation shown on screen, so two changes made before the screen updated (two fast clicks, or a second change while the first was saving) started from the same old copy and the second erased the first. Each change now builds on the latest curation, and the saves still run in order. Tested: three new tests (two groups in one batch, a group and a note on one record, a slow first save); all three failed before the change. The desktop suite (78 tests), the typecheck and the leak check pass.
+- **OneFamily leaves the OneOrigin suite (2026-12-15).** It becomes a separate app with its own branding, so the suite is four tools again. Docs and brand only, no package or app change. The README's suite table and the brand source in `docs/oneorigin/` drop OneFamily: its rows, its gold palette color and its marks. The suite mark goes back to four leaves, drawn in the current colors. The three OneFamily marks move to `docs/oneorigin/marks/unused/`, kept for possible reuse in another app, and `scripts/oneorigin.mjs` now leaves that folder out of every tool's `brand/oneorigin/` copy. The copy here is relocked. Tested: `node --test scripts/oneorigin.test.mjs` (37 passed, including a new test that the unused folder is never copied or locked) and `node scripts/oneorigin.mjs check`. Not tested: the new suite mark was only checked by the tests and a headless render, not looked at in the apps.
+
 ## 0.1.0-alpha.14 (2026-12-09)
 
 Not a security release. Host action: none. This follows the review of the analysis result kinds (alpha.13).
