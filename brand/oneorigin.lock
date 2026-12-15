@@ -4,13 +4,13 @@
     "repo": "https://github.com/ExtantApe/OnePhylogeny",
     "branch": "main",
     "path": "docs/oneorigin",
-    "commit": "aef720f68bb48a14e4f5ee903a84ffe778eba42f"
+    "commit": "73fb8e5fdd72343a1f18688bda6283fc9a8cc042"
   },
   "copy": "brand/oneorigin",
   "files": {
-    "README.md": "sha256:4e1e4066b1f63f84d8f583fb6a9dd0a0e9a3a33f2fb4229b101ef3a95e0c917c",
+    "README.md": "sha256:3d0e7845f545f2498da6ab8f6613986f35a2d9e811f10950e420ef70e176fa77",
     "brand.md": "sha256:1eae8ec7a3eb43c05a46637e77efa8ccc8056393fca0d777378ca949f3740184",
-    "guidelines.md": "sha256:e0f400d0631557ddd6e9c5269f0bcc00c16b338efd59e0cc530a720451f4f9d8",
+    "guidelines.md": "sha256:9747b57024cd1d905d8bcff2e6a19541d354843c5e9ea5c0fbc19f6e2b16753b",
     "icons/block.svg": "sha256:0ebfc31700e1e6ae1ed4c795fc83741503dcb42d73675d120ba3d6d9a0106c12",
     "icons/connector.svg": "sha256:3de223d5c838932db727dd05cd7b5469ef2a41f63b1c8e1543419dc19990f85f",
     "icons/heart-badge.svg": "sha256:65bad1c87b8537e6f7db0854a12ee83fb1b8be10ce9a48d103ca6503c96589db",
