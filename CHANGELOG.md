@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-Mac app fix, no package change. Host action: none.
+License change and a Mac app fix. Host action: see the license entry.
 
+- **License: AGPL 3.0 only.** Every package and the Mac app moves from PolyForm Noncommercial 1.0.0 to AGPL-3.0-only: `LICENSE`, a new `NOTICE`, the `license` fields, `CITATION.cff` and the README license sections, each with a plain-English summary. Versions already published keep their licenses. Host action: none to keep running it; a site that runs a changed copy must offer its users that changed source. Tested: the leak check; no code changed.
 - **Two quick record decisions in the Mac app both stick (K1172).** Each change used to be built from the curation shown on screen, so two changes made before the screen updated (two fast clicks, or a second change while the first was saving) started from the same old copy and the second erased the first. Each change now builds on the latest curation, and the saves still run in order. Tested: three new tests (two groups in one batch, a group and a note on one record, a slow first save); all three failed before the change. The desktop suite (78 tests), the typecheck and the leak check pass.
 ## 0.1.0-alpha.14 (2026-12-09)
 
