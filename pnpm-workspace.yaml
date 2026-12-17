@@ -10,6 +10,8 @@ minimumReleaseAgeExclude:
   - '@extantape/onetaxonomy-import@0.1.0-alpha.4'
 overrides:
   mongoose: '>=8.24.10 <9'
+  'mongodb@<7': '>=6.22.0 <7'
+  'mongodb@>=7': '>=7.9.0 <8'
   ws: '>=8.23.0 <9'
   esbuild: '>=0.28.1 <0.29'
   minimatch: '>=11.0.8'

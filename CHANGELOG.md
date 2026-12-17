@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Test dependencies patched (security alerts).** pnpm overrides move mongodb to 6.22 and 7.10, and mongoose, ws, dompurify and esbuild to patched versions where this repo locked them. These packages only reach the repo's own tests and the private example apps, never the published packages, whose peer range is unchanged. The lowest supported Payload is unchanged. Host action: none.
+
 License change, a Mac app fix and the Windows build (not released yet). Host action: see the license entry.
 
 - **Docs only:** README brought up to the studio README standard (use, test and contributing sections). Host action: none.
