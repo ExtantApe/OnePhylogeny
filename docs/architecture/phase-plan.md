@@ -12,4 +12,4 @@ Work proceeds in vertical slices. A milestone is done only when its acceptance c
 | 6 | Validation harness | Hold-out, missing-population and calibration reports per group | In progress: hold-out and missing-group reports exist, with counts of how often each status and single match was right. Not yet run on real data |
 | 7 | React views and Mac app | Create, run, reopen and export offline | **In progress** (2026-11-04): the flow is browser-tested and the compiled app passed a one-off self-test of fetch, files and IQ-TREE. Signed updates and a person's full run are still to do. Notarization is off for now |
 | 8 | Bridges and Payload plugin | Runs alone; with sister tools; host page shows a released result with its evidence | **In progress** (2026-11-04): bridges and plugin are tested; nothing is integrated in a host site yet, and its kits and samples aren't built |
-| 9 | Hypothesis chat | Read-only; states its test first; each verdict cites a run | Planned |
+| 9 | Hypothesis chat | Read-only; states its test first; each verdict cites a run | Core built; language layer undecided ([ADR 0013](adr/0013-hypothesis-chat.md)) |
