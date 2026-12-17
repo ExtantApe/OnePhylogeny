@@ -132,6 +132,27 @@ jobs:
           includeUpdaterJson: true
 
   # Pull requests only: build the Windows installer without uploading it anywhere.
+  # The Rust side's own unit tests (the tool allow-list in src/lib.rs). The Windows check builds the app but runs
+  # no tests, so without this job they only ran on a developer's machine. A few minutes on Linux, pull requests only.
+  rust-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Linux libraries Tauri links against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      # tauri::generate_context! needs the frontend folder to exist; the tests don't need the built frontend in it.
+      - run: mkdir -p apps/desktop/dist
+      - name: cargo test
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked
+
   windows-check:
     if: github.event_name == 'pull_request'
     needs: regions
