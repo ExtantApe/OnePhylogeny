@@ -53,7 +53,6 @@ To work from a clone of this repository, use pnpm (see [Develop](#develop)). The
 
 ## Use it
 
-
 ```bash
 onephylogeny outgroups --workspace DIR --profile ID   # suggest outgroups outward from the ingroup
 onephylogeny fetch     --workspace DIR --profile ID   # download, anchor, gate; write the sheet and log
