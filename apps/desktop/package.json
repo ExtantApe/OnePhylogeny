@@ -1,7 +1,7 @@
 {
   "name": "onephylogeny-desktop",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "OnePhylogeny for Mac: fetch sequence records by species, curate them, build reference panels and test samples.",
   "license": "AGPL-3.0-only",
