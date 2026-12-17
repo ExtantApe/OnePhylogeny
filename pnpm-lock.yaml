@@ -6,6 +6,8 @@ settings:
 
 overrides:
   mongoose: '>=8.24.10 <9'
+  mongodb@<7: '>=6.22.0 <7'
+  mongodb@>=7: '>=7.9.0 <8'
   ws: '>=8.23.0 <9'
   esbuild: '>=0.28.1 <0.29'
   minimatch: '>=11.0.8'
@@ -1119,8 +1121,8 @@ packages:
     resolution: {integrity: sha512-WIsKqkSC0ABoBJuT1LEX+2HEvNmNKKgnTAyd0fL8qzK4SH2i9NXg+t08YtdZp/V9IZ33cxe3iV4yM0qg8lMQng==}
     engines: {node: '>=16.20.1'}
 
-  bson@7.3.3:
-    resolution: {integrity: sha512-oz3LwE3qGEhTCSyhzQRLY3Bj1NLOsjFMf6tcmY5J8M+3R7EVcmoBfSHWvjUK3yXCLDUsGpIuB3aQL4nDZ1EV/g==}
+  bson@7.4.0:
+    resolution: {integrity: sha512-zFNJ0eg6BmjzPzZRrwJzh67B9BIRQglcfD9TLJen6hazs2OCBo8xzpRXhcAVhJF/L+7zUlyTgceVBszLqwiHOg==}
     engines: {node: '>=20.19.0'}
 
   buffer-from@1.1.2:
@@ -1592,8 +1594,8 @@ packages:
     resolution: {integrity: sha512-8ZCDrraqKqmAikoeKuEq+16jeWdVKwjtEAuMxxeQctHiGSGYt17W9LmoRzV1Nwnz7owyxwDKMhow4IVkNYYRKw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@6.20.0:
-    resolution: {integrity: sha512-Tl6MEIU3K4Rq3TSHd+sZQqRBoGlFsOgNrH5ltAcFBV62Re3Fd+FcaVf8uSEQFOJ51SDowDVttBTONMfoYWrWlQ==}
+  mongodb@6.22.0:
+    resolution: {integrity: sha512-k9YPpPXZEVyT4kjglCen99LCDToxzM+R89x3cMp8kSWb1gnXDvrsEJQh3FQ4t4jS9+ZA4yBOojHNS1oAB5qwQg==}
     engines: {node: '>=16.20.1'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.188.0
@@ -1619,8 +1621,8 @@ packages:
       socks:
         optional: true
 
-  mongodb@7.5.0:
-    resolution: {integrity: sha512-5FnrEDLnvp6ycUOGLNLLU33BfCx2qmp2mJjGPDwKLruYsVzXVSK5fsGpoDXvsXJwBfBsD7ebMRdawbDxC2814g==}
+  mongodb@7.10.1:
+    resolution: {integrity: sha512-U6YbQgk4cW3Rj0JfCK/aIqIYeJiQufvj4IsLPrNY4jNyBCbxkSkkiv+Jy5sEY6lx1iWSgKAbr2yS2EL1gTWOPg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -3131,7 +3133,7 @@ snapshots:
 
   bson@6.10.4: {}
 
-  bson@7.3.3: {}
+  bson@7.4.0: {}
 
   buffer-from@1.1.2: {}
 
@@ -3499,7 +3501,7 @@ snapshots:
       find-cache-dir: 3.3.2
       follow-redirects: 1.16.2(debug@4.4.3)
       https-proxy-agent: 7.0.6
-      mongodb: 7.5.0
+      mongodb: 7.10.1
       new-find-package-json: 2.0.0
       semver: 7.8.6
       tar-stream: 3.2.2
@@ -3535,16 +3537,16 @@ snapshots:
       - socks
       - supports-color
 
-  mongodb@6.20.0:
+  mongodb@6.22.0:
     dependencies:
       '@mongodb-js/saslprep': 1.6.1
       bson: 6.10.4
       mongodb-connection-string-url: 3.0.2
 
-  mongodb@7.5.0:
+  mongodb@7.10.1:
     dependencies:
       '@mongodb-js/saslprep': 1.6.1
-      bson: 7.3.3
+      bson: 7.4.0
       mongodb-connection-string-url: 7.0.2
 
   mongoose-lean-virtuals@1.1.1(mongoose@8.24.12):
@@ -3562,7 +3564,7 @@ snapshots:
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
-      mongodb: 6.20.0
+      mongodb: 6.22.0
       mpath: 0.9.0
       mquery: 5.0.1
       ms: 2.1.3
