@@ -4,6 +4,8 @@
 
 - **Mac and Windows app: Tauri 2.13 (security alert).** The app moves from Tauri 2.12.5 to 2.13.1 with its plugins, which brings GTK 0.19 and clears the glib alert in the Linux build path. No app code changed. Tested: cargo check on Linux, the app's unit tests and typecheck. Not tested: a person using the built app; do that before the next app release. Host action: none.
 
+- **CI: the desktop app's Rust tests now run.** The tool allow-list test in `apps/desktop/src-tauri/src/lib.rs` existed but no workflow ran it: the Windows check builds the app without running tests. A new `rust-tests` job in the Desktop app workflow runs `cargo test` on Linux for pull requests that touch the Tauri folder or the workflow. Two new tests cover near misses of the allowed names (paths, `../`, padding, case, suffixes) and check that an allowed tool only resolves inside the search folders. No app change. Host action: none. Tested: `cargo test --locked` on Linux (3 passed); the workflow parses.
+
 - **vite patched (security alert).** A pnpm override moves vite from 7.3.7 to 7.3.8. It is a build tool only and doesn't ship in the packages. Host action: none.
 
 - **Test dependencies patched (security alerts).** pnpm overrides move mongodb to 6.22 and 7.10, and mongoose, ws, dompurify and esbuild to patched versions where this repo locked them. These packages only reach the repo's own tests and the private example apps, never the published packages, whose peer range is unchanged. The lowest supported Payload is unchanged. Host action: none.
