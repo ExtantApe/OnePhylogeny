@@ -4,7 +4,7 @@
 
 A source-available, species-agnostic framework for acquiring sequence evidence, building reference panels and testing samples against them, with provenance and honest uncertainty. For developers, labs, researchers and keepers.
 
-> **Status: early alpha.** The packages are on npm as `0.1.0-alpha.14` versions, and the Mac app is on GitHub Releases. About 700 automated tests pass: 364 in core, 80 each in the engine and the Payload plugin, and the rest across the command line, NCBI acquisition, React views, bridges and the Mac app's interface. The Payload plugin's Postgres tests run only when a database is given, so CI skips them. Results haven't been forensically validated, the rule values aren't calibrated on real data, and the Mac app isn't notarized. See [limitations](docs/architecture/limitations.md) and [the roadmap](docs/architecture/roadmap.md).
+> **Status: early alpha.** The packages are on npm as `0.1.0-alpha.14` versions, and the Mac app is on GitHub Releases. About 700 automated tests pass: 385 in core, 80 each in the engine and the Payload plugin, and the rest across the command line, NCBI acquisition, React views, bridges and the Mac app's interface. The Payload plugin's Postgres tests run only when a database is given, so CI skips them. Results haven't been forensically validated, the rule values aren't calibrated on real data, and the Mac app isn't notarized. See [limitations](docs/architecture/limitations.md) and [the roadmap](docs/architecture/roadmap.md).
 
 OnePhylogeny is part of the [OneOrigin suite](docs/oneorigin/README.md): four independent tools, with no subscriptions, that work alone or together.
 
@@ -65,7 +65,7 @@ onephylogeny sources   --taxon NAME_OR_TAXID   # what SRA, NCBI Datasets, GBIF, 
 
 These commands each read a profile and a workspace folder. For a first run on example data, offline, follow the [tutorial](docs/tutorial.md). From a clone, the tutorial runs the built command as `node packages/cli/dist/index.js`.
 
-A profile is plain JSON and holds every choice: taxa, marker, reference, filters, outgroups, groups and rules. `onephylogeny help` lists all 22 commands, including curation sheets, hypothesis checks, panel comparison and verification, reports, Sanger reads and SNP comparisons.
+A profile is plain JSON and holds every choice: taxa, marker, reference, filters, outgroups, groups and rules. `onephylogeny help` lists all 23 commands, including curation sheets, hypothesis checks, panel comparison and verification, reports, Sanger reads, SNP comparisons and the most recent common ancestor of tips on one tree.
 
 `sources` needs the network and no profile. It lists and counts, and downloads nothing: SRA runs, genome assemblies, and how many GBIF, iDigBio and BOLD records there are by country. These say what exists, not where any animal came from. A service that doesn't answer is named and the command exits 1, so a missing count never reads as zero. The Mac app shows the same under Public data in the Study tab, when you press its button.
 
