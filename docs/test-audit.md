@@ -2,6 +2,14 @@
 
 Each audit lists what this repo promises, the tests that prove it, and the gaps: those closed in the same pass and those left, with why. Audits run after each feature or fix, and at least every 14 days while the repo has commits. Newest first.
 
+## 2026-12-19: Payload 3.95 to 3.97 and the lowest supported version
+
+Covers moving the Payload plugin's test setup from Payload 3.92.1 to 3.97.0 (MongoDB driver 7, through mongoose 9) to clear the `mongodb` 6.x security alerts. No plugin code changed. `packages/payload` stays at 110 passing and 6 skipped (Postgres, unless asked for).
+
+- **Promises:** the plugin works on the Payload versions its peer range names, and the test setup carries no vulnerable MongoDB driver.
+- **Covered:** the full plugin suite and typecheck, run at 3.95.0, 3.96.0 and 3.97.0 in turn (each 110 passed, 6 skipped), and at 3.80.0, the bottom of the range (110 passed, 6 skipped). The lockfile holds 3.97.0 and one MongoDB driver (7.10.1). A new CI job, "test (lowest supported Payload)", installs 3.80.0 at CI time and runs the same checks, so the bottom of the range stays tested.
+- **Gaps left:** 3.95.0 and 3.96.0 were run once each, by hand, on mongoose 8 (the old pin held it), and CI doesn't repeat them. Versions between 3.80.0 and 3.95.0, other than the 3.92.1 the repo was on, were not run. The Postgres tests still skip in CI. The new job's install step was run by hand but not on GitHub's runner.
+
 ## 2026-12-09: verifying and adjusting a released result (K892)
 
 Covers the Payload plugin's opt-in `adjust` option. `packages/payload` went from 86 to 110 tests, 24 of them new in `test/adjust.test.ts`.

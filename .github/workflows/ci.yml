@@ -36,3 +36,35 @@ jobs:
         run: node scripts/oneorigin.mjs check
       - name: OneOrigin script tests
         run: node --test scripts/oneorigin.test.mjs
+  # The lockfile holds the highest supported Payload (3.97.0), which the `test` job uses. This job installs the lowest
+  # supported Payload (the bottom of the plugin's peer range) over it at CI time and runs the plugin's own checks.
+  # It changes the plugin's dev dependencies in this run only; nothing is committed. When the peer range's lower
+  # bound moves, change PAYLOAD_VERSION to match.
+  test-lowest-payload:
+    name: test (lowest supported Payload)
+    # Draft pull requests are skipped; marking one ready runs it.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PAYLOAD_VERSION: 3.80.0
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install the lowest supported Payload
+        run: pnpm --filter @extantape/payload-plugin-onephylogeny add --save-dev --save-exact "payload@${PAYLOAD_VERSION}" "@payloadcms/db-mongodb@${PAYLOAD_VERSION}" "@payloadcms/db-postgres@${PAYLOAD_VERSION}"
+      - name: Confirm the installed versions
+        working-directory: packages/payload
+        run: |
+          pnpm ls payload @payloadcms/db-mongodb @payloadcms/db-postgres
+          test "$(node -p "JSON.parse(fs.readFileSync('node_modules/payload/package.json','utf8')).version")" = "${PAYLOAD_VERSION}"
+          test "$(node -p "JSON.parse(fs.readFileSync('node_modules/@payloadcms/db-mongodb/package.json','utf8')).version")" = "${PAYLOAD_VERSION}"
+      # The plugin tests against the core package's built output.
+      - run: pnpm build
+      - run: pnpm --filter @extantape/payload-plugin-onephylogeny typecheck
+      - run: pnpm --filter @extantape/payload-plugin-onephylogeny test
