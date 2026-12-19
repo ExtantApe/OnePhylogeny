@@ -114,7 +114,7 @@ A signed-in reviewer then calls `adjustResult(payload, { id, action: 'verify' | 
 
 **On its own:** the plugin needs only Payload. Samples and results point at your own collections, and it doesn't need OnePedigree, OneTaxonomy or any EXTANT APE Payload plugin.
 
-**Needs:** Payload `^3.80.0` as a peer dependency. No other EXTANT APE plugin is required.
+**Needs:** Payload `^3.80.0` as a peer dependency. CI tests the lowest version (3.80.0) and the highest tested one (3.97.0); 3.95.0 and 3.96.0 were also tested when the test setup moved to 3.97.0. No other EXTANT APE plugin is required.
 
 **Works with:** no other plugin is wired to it yet.
 
