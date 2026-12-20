@@ -25,7 +25,7 @@ permissions:
 jobs:
   mac:
     if: github.event_name != 'pull_request'
-    runs-on: macos-latest
+    runs-on: macos-latest  # github-hosted: release build
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
@@ -76,7 +76,7 @@ jobs:
   # which Windows runners can't start the same way, so they are built here on Linux. Same input, same output: the
   # SHA-256 in this log matches the mac job's.
   regions:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # github-hosted: release build
     permissions:
       contents: read
     steps:
@@ -99,7 +99,7 @@ jobs:
   windows:
     if: github.event_name != 'pull_request'
     needs: [mac, regions]
-    runs-on: windows-latest
+    runs-on: windows-latest  # github-hosted: release build
     defaults:
       run:
         shell: bash
@@ -136,7 +136,7 @@ jobs:
   # no tests, so without this job they only ran on a developer's machine. A few minutes on Linux, pull requests only.
   rust-tests:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # github-hosted: release build
     timeout-minutes: 20
     permissions:
       contents: read
@@ -156,7 +156,7 @@ jobs:
   windows-check:
     if: github.event_name == 'pull_request'
     needs: regions
-    runs-on: windows-latest
+    runs-on: windows-latest  # github-hosted: release build
     permissions:
       contents: read
     defaults:
