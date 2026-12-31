@@ -15,4 +15,4 @@ overrides:
   'mongodb@>=7': '>=7.9.0 <8'
   ws: '>=8.23.0 <9'
   esbuild: '>=0.28.1 <0.29'
-  minimatch: '>=11.0.8'
+  minimatch: '>=11.0.25 <12'
