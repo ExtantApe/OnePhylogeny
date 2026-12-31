@@ -2,7 +2,7 @@
   "name": "onephylogeny",
   "private": true,
   "type": "module",
-  "description": "OnePhylogeny: a source-available, species-agnostic framework for acquiring sequence evidence, building reference panels and placing samples in lineages, with provenance and honest uncertainty.",
+  "description": "OnePhylogeny: an open-source, species-agnostic framework for acquiring sequence evidence, building reference panels and placing samples in lineages, with provenance and honest uncertainty.",
   "keywords": [
     "phylogenetics",
     "phylogeography",
