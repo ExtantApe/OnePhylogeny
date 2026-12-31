@@ -77,11 +77,48 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::locate;
+    use super::{locate, ALLOWED, SEARCH};
 
     #[test]
     fn refuses_tools_outside_the_allow_list() {
         assert!(locate("sh").unwrap_err().contains("not an allowed tool"));
         assert!(locate("/bin/sh").unwrap_err().contains("not an allowed tool"));
+    }
+
+    /// Near misses of an allowed name: paths, traversal, padding, case and suffixes must not slip through.
+    #[test]
+    fn refuses_near_misses_of_allowed_names() {
+        for tool in [
+            "",
+            "iqtree",
+            "IQTREE3",
+            "iqtree3 ",
+            " iqtree2",
+            "iqtree3.exe",
+            "iqtree3;sh",
+            "../iqtree3",
+            "./iqtree2",
+            "/usr/bin/iqtree3",
+            "/opt/homebrew/bin/iqtree2",
+        ] {
+            let err = locate(tool).unwrap_err();
+            assert!(err.contains("not an allowed tool"), "{tool:?} gave {err:?}");
+        }
+    }
+
+    /// An allowed tool resolves only to that file name inside one of the search folders, or reports it wasn't found.
+    #[test]
+    fn allowed_tools_resolve_only_inside_the_search_folders() {
+        for tool in ALLOWED {
+            match locate(tool) {
+                Ok(path) => {
+                    assert_eq!(path.file_name().and_then(|n| n.to_str()), Some(tool));
+                    let dir = path.parent().and_then(|d| d.to_str()).unwrap_or_default();
+                    assert!(SEARCH.contains(&dir), "{tool} resolved outside the search folders: {path:?}");
+                    assert!(path.is_file());
+                }
+                Err(err) => assert_eq!(err, format!("{tool} was not found")),
+            }
+        }
     }
 }

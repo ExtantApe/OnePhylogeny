@@ -1,6 +1,6 @@
 [package]
 name = "onephylogeny"
-version = "0.3.0"
+version = "0.4.0"
 description = "OnePhylogeny for Mac"
 authors = ["EXTANT APE"]
 license-file = "../../../LICENSE"

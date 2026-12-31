@@ -12,6 +12,9 @@ import { loadSettings, saveSettings } from './updates'
 const describe = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`)
 
+// A picked file's name. Windows paths use backslashes, so split on either slash.
+const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path
+
 const settings = () => load('settings.json', { autoSave: true, defaults: {} })
 
 export async function createMacPlatform(): Promise<Platform> {
@@ -77,13 +80,13 @@ export async function createMacPlatform(): Promise<Platform> {
     openTextFile: async () => {
       const picked = await open({ multiple: false, title: 'Open a sequence file', filters: [{ name: 'FASTA', extensions: ['fasta', 'fa', 'fas', 'fna', 'txt'] }] })
       if (typeof picked !== 'string') return null
-      return { name: picked.split('/').pop() ?? picked, text: await readTextFile(picked) }
+      return { name: fileName(picked), text: await readTextFile(picked) }
     },
     openChromatograms: async () => {
       const picked = await open({ multiple: true, title: 'Open one or two chromatograms', filters: [{ name: 'ABI chromatogram', extensions: ['ab1', 'abi'] }] })
       const paths = picked == null ? [] : Array.isArray(picked) ? picked : [picked]
       if (!paths.length) return null
-      return Promise.all(paths.map(async (p) => ({ name: p.split('/').pop() ?? p, bytes: await readFile(p) })))
+      return Promise.all(paths.map(async (p) => ({ name: fileName(p), bytes: await readFile(p) })))
     },
     reveal: (p) => revealItemInDir(full(p)),
     print: () => invoke('print_window'),

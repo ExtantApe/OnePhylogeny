@@ -2,11 +2,12 @@
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { assessRead, auditGroups, checkPrimers, chimeraCandidates, compareWithGroups, comparisonMarkdown, parseVcf, readAbif, curationFromCsv, panelMethods, curationToCsv, parseCuration, parseFasta, parseProfile, reportMarkdown, sampleReport, type Result } from '@extantape/onephylogeny-core'
+import { assessRead, auditGroups, checkPrimers, chimeraCandidates, compareWithGroups, comparisonMarkdown, mrcaOnTree, parseVcf, readAbif, curationFromCsv, panelMethods, curationToCsv, parseCuration, parseFasta, parseProfile, reportMarkdown, sampleReport, type Result } from '@extantape/onephylogeny-core'
 import { lookupPaper, NcbiClient, paced, publicListings, suggestOutgroups } from '@extantape/onephylogeny-acquire'
 import { buildPanelFromRun, runHypothesis, testHypothesis, testHypothesisOnPanel, comparePanelVersions, panelVersionComparison, buildTree, EngineError, fetchAndAnchor, isCancelled, loadPanel, loadRunRecords, profilePaths, readCurationHistory, saveCuration, routeSample, runSample, testSample, traceArtifact, verifyDataset, writeDataset, type ArtifactType, type EngineContext, type HypothesisPlan, type ToolRunner } from '@extantape/onephylogeny-engine'
 import { claimFromFlags, planText, verdictText } from './hypothesis.js'
 import { joinPair, type AssessedRead } from './sanger.js'
+import { mrcaText, parseTips } from './mrca.js'
 import { parseGroups, snpsTable } from './snps.js'
 import { chosenKinds, sourcesText } from './sources.js'
 import { nodeStore } from './store.js'
@@ -56,6 +57,11 @@ const USAGE = `onephylogeny <command> --workspace DIR --profile ID [options]
                            Compare SNP genotypes with groups: per group, how many samples' nearest SNP neighbour shares
                            their group, and mean distances within and between. GROUPS is CSV (sample,group) or a JSON
                            object. Default --min-shared 100. Descriptions, never probabilities (no profile needed)
+  mrca --tree FILE --tips A,B[,C] [--unrooted] [--json]
+                           The most recent common ancestor of those tips on one Newick tree: its label and support if any,
+                           the clade size and the path length to each tip. The tree is taken as rooted unless you give
+                           --unrooted, which has no ancestor to report. A missing or repeated tip label, or fewer than two
+                           tips, is named and the exit code is 1; nothing is guessed. Tip labels can't hold commas (no profile needed)
   sources --taxon NAME_OR_TAXID [--sra] [--genomes] [--occurrences] [--bold] [--json]
                            What public services list for a taxon: SRA runs, NCBI Datasets genomes, GBIF and iDigBio
                            occurrence counts, BOLD counts (default: all). Listings and counts only, never coordinates
@@ -219,6 +225,22 @@ async function main() {
     const result = compareWithGroups(vcf, groups, minShared)
     if (has('json')) return console.log(JSON.stringify({ samples: vcf.samples.length, sites: vcf.sites.length, skipped: vcf.skipped, minSharedSites: minShared, ...result }, null, 2))
     process.stdout.write(snpsTable(vcf, result, minShared))
+    return
+  }
+  if (command === 'mrca') {
+    const treeFile = flag('tree')
+    const tipsText = flag('tips')
+    if (!treeFile || treeFile.startsWith('--')) throw new Error('--tree is required: a Newick file')
+    if (!tipsText || tipsText.startsWith('--')) throw new Error('--tips is required: two or more tip labels, separated by commas')
+    let newick: string
+    try {
+      newick = readFileSync(treeFile, 'utf8')
+    } catch (e) {
+      throw new Error(`Can't read the tree file ${treeFile}: ${(e as NodeJS.ErrnoException).code === 'ENOENT' ? 'no such file' : (e as Error).message}`)
+    }
+    const report = mrcaOnTree(newick, parseTips(tipsText), { rooted: !has('unrooted') })
+    process.stdout.write(has('json') ? `${JSON.stringify(report, null, 2)}\n` : mrcaText(report))
+    if (report.status !== 'found') process.exitCode = 1
     return
   }
   if (command === 'primers') {
