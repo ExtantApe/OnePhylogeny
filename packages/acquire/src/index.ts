@@ -233,7 +233,7 @@ export async function suggestReference(client: NcbiClient, selection: Selection,
     ? { supported: false, reason: 'Only mitochondrial markers get a suggested genetic code' }
     : code && CODE_LABELS[code] ? { code, supported: true, label: CODE_LABELS[code]! }
       : { ...(code ? { code } : {}), supported: false, reason: code ? `NCBI gives mitochondrial code ${code}, which the frame check doesn't support yet. Leave it unchecked.` : 'NCBI gives no mitochondrial code for this taxon' }
-  if (!mito) return { from: null, candidates: [], geneticCode, notes: ['Only mitochondrial markers get a suggested reference so far. Enter one by hand.'] }
+  if (!mito) return { from: null, candidates: [], geneticCode, notes: ['Only mitochondrial markers get a suggested reference and genetic code so far. Enter them by hand.'] }
   const levels = [{ id: taxid, name: lin.scientificName, rank: 'taxon' }, ...lin.ancestors.slice(0, options.maxSteps ?? 3)]
   for (const [i, level] of levels.entries()) {
     const found = await client.summaries(`txid${level.id}[Organism:exp] AND mitochondrion[Filter] AND refseq[Filter] AND 10000:25000[SLEN]`, 20)

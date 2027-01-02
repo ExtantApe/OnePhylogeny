@@ -292,11 +292,11 @@ function Setup({ profile, edit, save, saved, platform, attempt, client }: { prof
       <h3>Reference</h3>
       <div className="row">
         <button disabled={!s.taxa.length} onClick={() => attempt('Suggesting a reference', async () => setSuggested(await suggestReference(client(), s)))}>Suggest a reference</button>
-        <span className="muted">{s.taxa.length ? 'The nearest RefSeq mitochondrial genome and the genetic code NCBI gives. You choose.' : 'Add a species first.'}</span>
+        <span className="muted">{s.taxa.length ? 'Nearest RefSeq mitochondrial genome and NCBI code. You choose.' : 'Add a species first.'}</span>
       </div>
       {suggested && <div className="inline-prompt" role="status" aria-label="Suggested reference">
         {suggested.notes.map((n) => <p key={n} className="muted">{n}</p>)}
-        <p>Genetic code: {suggested.geneticCode.supported ? suggested.geneticCode.label : suggested.geneticCode.reason}</p>
+        {(suggested.geneticCode.supported || m.kind === 'mitogenome' || m.organelle === 'mitochondrion') && <p>Genetic code: {suggested.geneticCode.supported ? suggested.geneticCode.label : suggested.geneticCode.reason}</p>}
         <ul className="plain">{suggested.candidates.slice(0, 5).map((c) => <li key={c.accession}>
           <button onClick={() => { const { geneticCode: _g, codonStart: _c, ...rest } = ref; edit({ ...profile, reference: { ...rest, accession: c.accession, ...(suggested.geneticCode.supported ? { geneticCode: suggested.geneticCode.code as 1 | 2, codonStart: 0 } : {}) } }); setSuggested(null) }}>Use {c.accession}</button>
           {' '}{c.organism}, {c.length.toLocaleString()} bases
@@ -466,7 +466,7 @@ function PanelTab({ profile, edit, save, state, hasRun, busy, busyLabel, busySin
         <Field label="Version" hint="A new version never overwrites results"><input value={panel.version} onChange={(e) => setP({ version: e.target.value.trim() })} /></Field>
         <Field label="Minimum shared columns" hint="Below this, a group is not evaluable"><input type="number" min={1} value={th.minSharedColumns} onChange={(e) => setRule('minSharedColumns', Number(e.target.value))} /></Field>
         <Field label="Records needed per column" hint="One record never makes a group comparable"><input type="number" min={1} value={th.minDepthPerColumn} onChange={(e) => setRule('minDepthPerColumn', Number(e.target.value))} /></Field>
-        <Field label="Sampling sites needed to rule a group out"><input type="number" min={1} value={th.minBlocksForExclusion} onChange={(e) => setRule('minBlocksForExclusion', Number(e.target.value))} /></Field>
+        <Field label="Sites needed to rule out a group"><input type="number" min={1} value={th.minBlocksForExclusion} onChange={(e) => setRule('minBlocksForExclusion', Number(e.target.value))} /></Field>
         <Field label="Decisive sites to resolve a pair"><input type="number" min={1} value={th.minDecisiveSites} onChange={(e) => setRule('minDecisiveSites', Number(e.target.value))} /></Field>
         <Field label="Extra differences allowed"><input type="number" min={0} value={th.tolerance} onChange={(e) => setRule('tolerance', Number(e.target.value))} /></Field>
       </div>
