@@ -4,6 +4,16 @@
 .ophy-table th, .ophy-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--ophy-border, #eaddd6); vertical-align: top; font-weight: 400; }
 .ophy-table thead th { font-weight: 600; color: var(--ophy-muted, #5b6577); }
 .ophy-table tbody th { font-weight: 600; }
+.ophy-table thead th.ophy-span { text-align: center; }
+/* Too narrow for four columns: each finding becomes its own block. */
+.ophy-stack { container-type: inline-size; }
+@container (max-width: 480px) {
+  .ophy-findings, .ophy-findings tbody, .ophy-findings tr, .ophy-findings tr > * { display: block; }
+  .ophy-findings thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ophy-findings tr { border-bottom: 1px solid var(--ophy-border, #eaddd6); padding: 6px 0; }
+  .ophy-findings tbody tr > * { border: 0; padding: 2px 0; }
+  .ophy-findings [data-label]::before { content: attr(data-label) ': '; color: var(--ophy-muted, #5b6577); }
+}
 .ophy-status { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 12px; }
 .ophy-status-consistent { color: var(--ophy-good, #1d6b47); }
 .ophy-status-excluded_within_panel { color: var(--ophy-muted, #5b6577); }

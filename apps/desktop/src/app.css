@@ -31,7 +31,7 @@ button.link { border: 0; background: none; padding: 0; min-height: 0; text-align
 .side { background: var(--panel); border-inline-end: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .side h1 { font-size: 17px; margin: 0; }
 .side nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.side nav button { text-align: left; background: none; border-color: transparent; overflow: hidden; text-overflow: ellipsis; }
+.side nav button { text-align: left; background: none; border-color: transparent; overflow-wrap: anywhere; }
 .side nav button.selected { border-color: var(--accent); }
 .side-foot { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
 .side-foot small { overflow-wrap: anywhere; color: var(--muted); }
@@ -69,11 +69,18 @@ main { overflow-y: auto; min-width: 0; }
 .records input { min-width: 110px; }
 .records select, .records input { min-height: 28px; padding: 2px 6px; }
 .records td { white-space: nowrap; }
-.records td.use { white-space: normal; min-width: 190px; }
-.records td.use .muted { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.records thead th { white-space: nowrap; }
+.records td.use { white-space: normal; min-width: 160px; }
+.records td.use .muted { max-width: 200px; overflow-wrap: anywhere; }
+/* The include/leave-out column stays in view when the table scrolls sideways. */
+.records th:last-child, .records td.use { position: sticky; right: 0; background: var(--bg); border-inline-start: 1px solid var(--border); }
+.scroll:has(.records) { scroll-padding-inline-end: 220px; }
 .leave { display: flex; gap: 4px; align-items: center; }
 .new-profile .actions { margin: 6px 0 0; }
 .dim { opacity: 0.55; }
+/* Dim the cells, not the row, so the pinned column stays opaque over what scrolls under it. */
+.records tr.dim { opacity: 1; }
+.records tr.dim > :not(.use), .records tr.dim > .use > * { opacity: 0.55; }
 .sample { border-top: 1px solid var(--border); margin-top: 18px; }
 .trace { margin-top: 12px; }
 .trace h4 { margin: 0 0 4px; font-size: 14px; }
@@ -83,7 +90,7 @@ main { overflow-y: auto; min-width: 0; }
 .trace-plan:empty { display: none; }
 .settings { display: flex; flex-direction: column; gap: 8px; }
 .check { display: flex; gap: 6px; align-items: center; font-size: 13px; }
-.check input { width: auto; min-height: 0; }
+.check input { width: auto; min-height: 0; margin: 0; flex: none; }
 .error p { margin: 0; }
 .error .next { color: var(--text); margin-top: 4px; }
 .busy button { min-height: 26px; padding: 1px 8px; margin-inline-start: 6px; }
@@ -93,11 +100,12 @@ main { overflow-y: auto; min-width: 0; }
 .study-bar { display: flex; flex-direction: column; gap: 8px; }
 .study-bar .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .study-bar .field { flex: 1 1 280px; }
-.study-grid { display: grid; grid-template-columns: 190px minmax(240px, 1.5fr) minmax(170px, 1fr) minmax(190px, 1.1fr) minmax(190px, 1.1fr); gap: 8px; align-items: start; overflow-x: auto; }
+.study-grid { display: grid; grid-template-columns: 230px minmax(240px, 1.5fr) minmax(170px, 1fr) minmax(190px, 1.1fr) minmax(190px, 1.1fr); gap: 8px; align-items: start; overflow-x: auto; }
 .study-col { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px; min-height: 240px; max-height: 58vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .study-col.drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
 .study-col h3 { margin: 0 0 4px; font-size: 13px; position: sticky; top: -8px; background: var(--panel); padding: 2px 0; }
 .study-col .row { display: flex; gap: 6px; }
+.study-col .field { min-width: 0; }
 .study-row { border: 1px solid var(--border); background: var(--bg); border-radius: 5px; padding: 6px; margin-bottom: 5px; font-size: 12px; overflow-wrap: anywhere; }
 .study-row.in-study { border-inline-start: 3px solid var(--accent); opacity: 0.75; }
 .study-row.lit { outline: 2px solid var(--accent); outline-offset: -1px; }

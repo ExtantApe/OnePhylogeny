@@ -104,19 +104,21 @@ export function ResultView({ result, panel, queryAligned, labels }: { result: Re
       <p className="ophy-muted">Tested against {panel.id} version {panel.version}, over {result.overlap} columns.</p>
       {result.outOfValidatedScope.length > 0 && <p className="ophy-warning">Outside what this panel has been validated for: {result.outOfValidatedScope.join('. ')}.</p>}
       <CoverageBars panel={panel} {...(queryAligned ? { queryAligned } : {})} />
-      <table className="ophy-table">
-        <thead><tr><th>Group</th><th>Status</th><th>Why</th><th>Nearest records</th></tr></thead>
-        <tbody>
-          {findings.map((f: Finding) => (
-            <tr key={f.group}>
-              <th scope="row">{groupLabel(panel, f.group)}</th>
-              <td><StatusBadge status={f.status} {...(labels ? { labels } : {})} /></td>
-              <td>{f.reason}</td>
-              <td>{f.evidence.join(', ') || '–'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="ophy-stack">
+        <table className="ophy-table ophy-findings" role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Group</th><th role="columnheader">Status</th><th role="columnheader">Why</th><th role="columnheader">Nearest records</th></tr></thead>
+          <tbody role="rowgroup">
+            {findings.map((f: Finding) => (
+              <tr key={f.group} role="row">
+                <th scope="row" role="rowheader">{groupLabel(panel, f.group)}</th>
+                <td role="cell"><StatusBadge status={f.status} {...(labels ? { labels } : {})} /></td>
+                <td role="cell">{f.reason}</td>
+                <td role="cell" data-label="Nearest records">{f.evidence.join(', ') || '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <PairTable result={result} panel={panel} />
       {result.novelty.neitherSideSites > 0 && <p className="ophy-muted">{result.novelty.neitherSideSites} separating sites hold a base matching neither group.</p>}
       {result.caveats.length > 0 && <><h4>What this can't tell you</h4><ul className="ophy-caveats">{result.caveats.map((c) => <li key={c}>{c}</li>)}</ul></>}
@@ -249,7 +251,10 @@ export function ValidationView({ blocks, groups, ladder, claims, panel, windows,
     <section>
       <h4>Holding out each sampling site</h4>
       <table className="ophy-table">
-        <thead><tr><th>Group</th><th>Sites</th><th>True group consistent</th><th>Only the true group</th><th>Only the true group, all others compared</th><th>True group excluded</th><th>Inconclusive</th><th>Not evaluable</th></tr></thead>
+        <thead>
+          <tr><th scope="col" rowSpan={2}>Group</th><th scope="col" rowSpan={2}>Sites</th><th scope="colgroup" colSpan={4} className="ophy-span">True group</th><th scope="col" rowSpan={2}>Inconclusive</th><th scope="col" rowSpan={2}>Not evaluable</th></tr>
+          <tr><th scope="col">Consistent</th><th scope="col">Sole match</th><th scope="col">Sole match, all compared</th><th scope="col">Excluded</th></tr>
+        </thead>
         <tbody>
           {blocks.groups.map((g) => {
             const s = blocks.sites?.find((x) => x.group === g.group)
@@ -265,7 +270,10 @@ export function ValidationView({ blocks, groups, ladder, claims, panel, windows,
         <h4>What was held out</h4>
         <p className="ophy-muted">Each row answers a different question, so these are never averaged.</p>
         <table className="ophy-table">
-          <thead><tr><th>Held out</th><th>Tested</th><th>True group consistent</th><th>True group excluded</th><th>Not evaluable</th></tr></thead>
+          <thead>
+            <tr><th scope="col" rowSpan={2}>Held out</th><th scope="col" rowSpan={2}>Tested</th><th scope="colgroup" colSpan={2} className="ophy-span">True group</th><th scope="col" rowSpan={2}>Not evaluable</th></tr>
+            <tr><th scope="col">Consistent</th><th scope="col">Excluded</th></tr>
+          </thead>
           <tbody>{ladder.map((r) => <tr key={r.scheme}><th scope="row">{SCHEME[r.scheme]}</th><td>{r.tested}</td><td>{r.groups.reduce((n, g) => n + g.includedTruth, 0)}</td><td>{r.groups.reduce((n, g) => n + g.excludedTruth, 0)}</td><td>{r.groups.reduce((n, g) => n + g.notEvaluable, 0)}</td></tr>)}</tbody>
         </table>
       </>}

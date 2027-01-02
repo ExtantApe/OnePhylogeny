@@ -390,11 +390,11 @@ export function StudyTab({ profile, platform, session, setSession, attempt, cont
           <div className="row"><label className="field"><span>From year</span><input type="number" {...F('from')} /></label><label className="field"><span>To year</span><input type="number" {...F('to')} /></label></div>
           <label className="field"><span>Country</span><input {...F('country')} /></label>
           <label className="field"><span>At least this many records</span><input type="number" min={0} {...F('minRecords')} /></label>
-          <div className="row"><label className="field"><span>Gene region, from column</span><input type="number" min={1} {...F('regionFrom')} /></label><label className="field"><span>to column</span><input type="number" min={1} {...F('regionTo')} /></label></div>
-          <label className="field"><span>Published in or after this year</span><input type="number" {...F('after')} /><small>To hold papers aside for a confirmatory test, check the release date as well, since this compares years only</small></label>
-          <label className="check"><input type="checkbox" {...C('hasRecords')} /> Has records of this marker</label>
-          <label className="check"><input type="checkbox" {...C('onlyNew')} /> Has records new to this Study</label>
-          <label className="check"><input type="checkbox" {...C('withLocality')} /> Has records naming a place</label>
+          <div className="row"><label className="field"><span>Region from</span><input type="number" min={1} {...F('regionFrom')} /></label><label className="field"><span>To column</span><input type="number" min={1} {...F('regionTo')} /></label></div>
+          <label className="field"><span>Published since</span><input type="number" {...F('after')} /><small>Compares years only. For a confirmatory test, check release dates too.</small></label>
+          <label className="check"><input type="checkbox" {...C('hasRecords')} /> Has marker records</label>
+          <label className="check"><input type="checkbox" {...C('onlyNew')} /> Has records not in Study</label>
+          <label className="check"><input type="checkbox" {...C('withLocality')} /> Has a named place</label>
           <label className="check"><input type="checkbox" {...C('openAccess')} /> Open access</label>
           <label className="check"><input type="checkbox" {...C('hideNotices')} /> Hide retracted or corrected</label>
           <button onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>
