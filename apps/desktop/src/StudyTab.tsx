@@ -393,7 +393,7 @@ export function StudyTab({ profile, platform, session, setSession, attempt, cont
           <div className="row"><label className="field"><span>Region from</span><input type="number" min={1} {...F('regionFrom')} /></label><label className="field"><span>To column</span><input type="number" min={1} {...F('regionTo')} /></label></div>
           <label className="field"><span>Published since</span><input type="number" {...F('after')} /><small>Compares years only. For a confirmatory test, check release dates too.</small></label>
           <label className="check"><input type="checkbox" {...C('hasRecords')} /> Has marker records</label>
-          <label className="check" title="Records new to this Study"><input type="checkbox" {...C('onlyNew')} /> Has new records</label>
+          <label className="check"><input type="checkbox" {...C('onlyNew')} /> Has records not in Study</label>
           <label className="check"><input type="checkbox" {...C('withLocality')} /> Records name a place</label>
           <label className="check"><input type="checkbox" {...C('openAccess')} /> Open access</label>
           <label className="check"><input type="checkbox" {...C('hideNotices')} /> Hide retracted or corrected</label>

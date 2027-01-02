@@ -466,7 +466,7 @@ function PanelTab({ profile, edit, save, state, hasRun, busy, busyLabel, busySin
         <Field label="Version" hint="A new version never overwrites results"><input value={panel.version} onChange={(e) => setP({ version: e.target.value.trim() })} /></Field>
         <Field label="Minimum shared columns" hint="Below this, a group is not evaluable"><input type="number" min={1} value={th.minSharedColumns} onChange={(e) => setRule('minSharedColumns', Number(e.target.value))} /></Field>
         <Field label="Records needed per column" hint="One record never makes a group comparable"><input type="number" min={1} value={th.minDepthPerColumn} onChange={(e) => setRule('minDepthPerColumn', Number(e.target.value))} /></Field>
-        <Field label="Sites needed to rule out a group"><input type="number" min={1} value={th.minBlocksForExclusion} onChange={(e) => setRule('minBlocksForExclusion', Number(e.target.value))} /></Field>
+        <Field label="Sampling sites to rule out a group"><input type="number" min={1} value={th.minBlocksForExclusion} onChange={(e) => setRule('minBlocksForExclusion', Number(e.target.value))} /></Field>
         <Field label="Decisive sites to resolve a pair"><input type="number" min={1} value={th.minDecisiveSites} onChange={(e) => setRule('minDecisiveSites', Number(e.target.value))} /></Field>
         <Field label="Extra differences allowed"><input type="number" min={0} value={th.tolerance} onChange={(e) => setRule('tolerance', Number(e.target.value))} /></Field>
       </div>
